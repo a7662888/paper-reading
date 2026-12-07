@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CNS 自體抗體致病機制 3D 解說｜Brain 2026</title>
+<style>
+  :root {
+    --bg: #07111f;
+    --panel: rgba(10, 22, 40, 0.82);
+    --border: rgba(125, 211, 252, 0.28);
+    --ink: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #4ade80;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, #0f2544 0%, #07111f 68%, #040912 100%);
+    color: var(--ink);
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  }
+  #stage { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+  /* 頂部章節標題與圖例 */
+  #hud-top {
+    position: fixed; top: 20px; left: 24px; right: 24px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+    pointer-events: none; z-index: 10;
+  }
+  #chapter-box {
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(8px); border-radius: 14px;
+    padding: 14px 20px; max-width: 720px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    pointer-events: auto;
+  }
+  .top-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .back-link {
+    font-size: 13px; font-weight: 600; color: #cbd5e1; text-decoration: none;
+    border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 6px; padding: 2px 9px;
+    background: rgba(15, 23, 42, 0.7);
+  }
+  .back-link:hover { color: #ffffff; border-color: var(--accent); }
+  body.capture .back-link { display: none; }
+  #fig-badge {
+    display: inline-block; font-size: 16px; font-weight: 700; letter-spacing: 0.04em;
+    color: #041322; background: var(--accent); border-radius: 6px;
+    padding: 3px 12px;
+  }
+  #scene-title {
+    font-size: clamp(20px, 2.3vw, 34px); font-weight: 700; line-height: 1.25; color: #ffffff;
+  }
+  #scene-sub {
+    font-size: clamp(13px, 1.35vw, 18px); color: #cbd5e1; margin-top: 4px;
+  }
+  #legend-box {
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(8px); border-radius: 14px;
+    padding: 14px 18px; min-width: 240px; max-width: 390px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    font-size: 16px; line-height: 1.55;
+  }
+  .leg-item { display: flex; align-items: center; gap: 9px; }
+  .leg-dot { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto; }
+
+  /* 3D 空間投影標註層（避開頂部 HUD 與底部安全區） */
+  #labels-layer {
+    position: fixed; inset: 0; pointer-events: none; z-index: 8; overflow: hidden;
+  }
+  .pin-label {
+    position: absolute; transform: translate(-50%, -50%);
+    background: rgba(7, 17, 31, 0.9); border: 1.5px solid rgba(125, 211, 252, 0.6);
+    color: #f8fafc; border-radius: 9px; padding: 6px 12px;
+    font-size: 20px; font-weight: 700; white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+  }
+  .pin-label small { color: #cbd5e1; font-weight: 500; font-size: 15px; margin-left: 6px; }
+
+  /* 底部互動列與獨立字幕垂直堆疊，絕不重疊 */
+  #bottom-dock {
+    position: fixed; left: 16px; right: 16px; bottom: 12px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    z-index: 20; pointer-events: none;
+  }
+  #web-sub {
+    max-width: min(92vw, 960px); pointer-events: none;
+    background: rgba(7, 17, 31, 0.9); border: 1px solid rgba(148, 163, 184, 0.35);
+    color: #ffffff; border-radius: 10px; padding: 7px 18px;
+    font-size: clamp(16px, 2vw, 24px); font-weight: 600; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    opacity: 0; transition: opacity 0.15s ease;
+  }
+  body.capture #bottom-dock { display: none; }
+
+  /* 尾卡引用 */
+  #cite-card {
+    position: fixed; left: 50%; top: 44%; transform: translate(-50%, -50%);
+    background: rgba(7, 17, 31, 0.94); border: 1.5px solid rgba(56, 189, 248, 0.6);
+    border-radius: 18px; padding: 28px 36px; text-align: center;
+    max-width: min(90vw, 800px); z-index: 12; pointer-events: none; opacity: 0;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+  }
+  #cite-card h2 { margin: 0 0 10px; font-size: clamp(18px, 2.2vw, 28px); color: #38bdf8; }
+  #cite-card p { margin: 6px 0; font-size: clamp(13px, 1.5vw, 18px); color: #e2e8f0; line-height: 1.5; }
+
+  /* 互動控制列 */
+  #ui {
+    width: 100%; pointer-events: auto;
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    background: var(--panel); border: 1px solid var(--border);
+    padding: 9px 14px; border-radius: 12px; font-size: 14px;
+  }
+  #ui button {
+    font: inherit; color: #f8fafc; background: #1e293b;
+    border: 1px solid #475569; border-radius: 8px; padding: 5px 11px; cursor: pointer;
+  }
+  #ui button.active { background: #0284c7; border-color: #38bdf8; }
+  #ui input[type=range] { flex: 1 1 160px; min-width: 100px; accent-color: var(--accent); }
+
+  @media (max-width: 720px) {
+    #hud-top { top: 10px; left: 10px; right: 10px; flex-direction: column; gap: 8px; }
+    #chapter-box { padding: 9px 12px; max-width: 100%; }
+    #fig-badge { font-size: 12px; padding: 2px 8px; }
+    #scene-title { font-size: 16px; }
+    #scene-sub { display: none; }
+    #legend-box { display: none; }
+    .pin-label { font-size: 12px; padding: 3px 7px; }
+    .pin-label small { font-size: 10px; }
+    #bottom-dock { left: 10px; right: 10px; bottom: 8px; gap: 6px; }
+    #web-sub { font-size: 14px; padding: 5px 12px; max-width: 94vw; white-space: normal; }
+    #ui { padding: 7px 10px; font-size: 12px; gap: 6px; }
+    #ui button { padding: 4px 8px; font-size: 12px; }
+  }
+  @media (max-height: 460px) {
+    #hud-top { top: 8px; left: 10px; right: 10px; }
+    #chapter-box { padding: 7px 12px; }
+    #scene-sub { display: none; }
+    #legend-box { font-size: 11px; padding: 7px 10px; min-width: 160px; }
+    .pin-label { font-size: 12px; padding: 3px 7px; }
+    #bottom-dock { bottom: 6px; gap: 4px; }
+    #web-sub { font-size: 13px; padding: 4px 12px; }
+    #ui { padding: 5px 10px; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud-top">
+  <div id="chapter-box">
+    <div class="top-row">
+      <a class="back-link" href="../">← 論文列表</a>
+      <div id="fig-badge">Fig. 1</div>
+    </div>
+    <div id="scene-title">神經膠質表面自體抗體（NGSAb）</div>
+    <div id="scene-sub">Brain 2026; 149: 2974–2993</div>
+  </div>
+  <div id="legend-box"></div>
+</div>
+<div id="labels-layer"></div>
+<div id="cite-card">
+  <h2>The cascade to pathogenicity in autoantibody-mediated CNS diseases</h2>
+  <p>Federico Montini, Elinor Wing, Max Herman, Sean J. Pittock, Sebastian Lopez Chiriboga, Eoin P. Flanagan &amp; Sarosh R. Irani</p>
+  <p style="color:#94a3b8;">Brain 2026; 149(9): 2974–2993 ｜ DOI: 10.1093/brain/awag158</p>
+</div>
+<audio id="narration" src="./narration.mp3" preload="metadata"></audio>
+<div id="bottom-dock">
+  <div id="web-sub"></div>
+  <div id="ui">
+    <button id="play" type="button" class="active">播放（含語音）</button>
+    <button id="mute" type="button">靜音</button>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="時間軸">
+    <span id="time-readout">0.0s</span>
+    <div id="scene-btns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const params = new URLSearchParams(location.search);
+const CAPTURE = params.has('capture');
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (CAPTURE) document.body.classList.add('capture');
+
+// 精準對齊 build_audio.py 輸出的 timeline.json
+const SCENES = [
+  { id: 0, start: 0.0,     end: 27.408,  badge: 'Brain 2026｜導論與 Big Six', title: '六大神經膠質表面自體抗原', sub: '年發生率約 0.2–3 / 百萬人年｜對免疫治療具高度反應' },
+  { id: 1, start: 27.408,  end: 62.352,  badge: 'Fig. 1｜致病七步串聯', title: '從基因易感與誘因到中樞失調', sub: 'LGI1 / CASPR2 / IgLON5：75%–90% 帶特定 HLA II 基因型＋晚發＋IgG4 三聯徵' },
+  { id: 2, start: 62.352,  end: 95.328,  badge: 'Fig. 2｜解剖腔室與檢查點逃逸', title: '骨髓 → 血液 → 淋巴結生發中心 → CSF', sub: 'CD4+ T–B 細胞互動驅動 SHM / CSR，記憶 B 細胞與 ASC 浸潤腦脊髓液' },
+  { id: 3, start: 95.328,  end: 129.48,  badge: 'Fig. 3A–D｜IgG1 效應機制', title: '補體穿孔、髓鞘攻擊與 NMDAR 內化', sub: '突觸間隙 10–40 nm vs IgG 10–15 nm｜AQP4 / MOG 啟動 C1q→MAC；NMDAR 交聯內化' },
+  { id: 4, start: 129.48,  end: 165.0,   badge: 'Fig. 3E–H｜IgG4 跨突觸拆橋', title: 'LGI1 / CASPR2 互動阻斷與 IgLON5 退化', sub: 'LGI1 斷開 ADAM22/23 影響 Kv1 與 AMPAR；IgLON5 後期與 Tau 堆積相連' },
+  { id: 5, start: 165.0,   end: 206.352, badge: 'Fig. 4｜三大防線精準標靶治療', title: '周邊清除 → 血腦屏障阻斷 → 中樞抑制', sub: 'Anti-CD19/20/38、FcRn、IL-6R、CAR-T → Natalizumab → C5 抑制劑 / 阻斷抗體' },
+];
+const DURATION = 206.352;
+
+const LEGENDS = [
+  [
+    ['#38bdf8', 'AE 抗原：LGI1、NMDAR、CASPR2、IgLON5'],
+    ['#fb7185', 'NMOSD 抗原：AQP4'],
+    ['#fbbf24', 'MOGAD 抗原：MOG'],
+  ],
+  [
+    ['#fbbf24', 'HLA II 易感基因（75%–90%）'],
+    ['#fb7185', '誘因：感染 (HSVE) / 腫瘤 / ICI'],
+    ['#4ade80', '免疫活化與進入 CNS'],
+  ],
+  [
+    ['#fb7185', '中樞／周邊免疫耐受檢查點'],
+    ['#38bdf8', '自體反應 B 細胞與 ASC / LLPC'],
+    ['#4ade80', '樹突細胞＋CD4+ T 細胞輔助'],
+  ],
+  [
+    ['#4ade80', 'IgG1 致病性自體抗體'],
+    ['#f97316', 'C1q 與 MAC 膜攻擊複合物'],
+    ['#c084fc', 'AQP4 / MOG / NMDAR 目標抗原'],
+  ],
+  [
+    ['#38bdf8', 'IgG4 阻斷型抗體'],
+    ['#fbbf24', 'LGI1 / CASPR2 / IgLON5 黏附橋'],
+    ['#f472b6', 'ADAM22/23、Kv1 與 AMPAR'],
+  ],
+  [
+    ['#4ade80', '標靶治療保護／阻斷防線'],
+    ['#64748b', '血腦屏障內皮細胞牆 (VLA-4)'],
+    ['#fb7185', '致病 B 細胞與補體路徑'],
+  ],
+];
+
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const seg = (t, a, b) => clamp01((t - a) / Math.max(1e-5, b - a));
+const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+
+// ---------- Renderer & Scene ----------
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: CAPTURE });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07111f);
+scene.fog = new THREE.FogExp2(0x07111f, 0.014);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+camera.position.set(0, 3, 16);
+
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 1.35));
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+keyLight.position.set(8, 14, 10);
+scene.add(keyLight);
+const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.1);
+rimLight.position.set(-10, 4, -8);
+scene.add(rimLight);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = !CAPTURE;
+controls.enabled = !CAPTURE;
+
+// 共用幾何與輔助建構函式
+function makeAntibody(colorHex, scale = 1) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({
+    color: colorHex, emissive: colorHex, emissiveIntensity: 0.25, roughness: 0.35, metalness: 0.1
+  });
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.52, 10), mat);
+  stem.position.y = -0.18;
+  const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.45, 10), mat);
+  armL.position.set(-0.18, 0.2, 0);
+  armL.rotation.z = 0.65;
+  const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.45, 10), mat);
+  armR.position.set(0.18, 0.2, 0);
+  armR.rotation.z = -0.65;
+  g.add(stem, armL, armR);
+  g.scale.setScalar(scale);
+  return g;
+}
+
+function makeBilayer(width = 16, depth = 5, yCenter = 0) {
+  const g = new THREE.Group();
+  const R = rng(101);
+  const cols = Math.floor(width * 2.2), rows = Math.floor(depth * 2.2);
+  const count = cols * rows * 2;
+  const headGeo = new THREE.SphereGeometry(0.16, 10, 8);
+  const headMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 });
+  const heads = new THREE.InstancedMesh(headGeo, headMat, count);
+  const dummy = new THREE.Object3D();
+  let idx = 0;
+  for (let ix = 0; ix < cols; ix++) {
+    for (let iz = 0; iz < rows; iz++) {
+      const x = -width / 2 + (ix + 0.5) * (width / cols) + (R() - 0.5) * 0.06;
+      const z = -depth / 2 + (iz + 0.5) * (depth / rows) + (R() - 0.5) * 0.06;
+      for (const sgn of [-1, 1]) {
+        dummy.position.set(x, yCenter + sgn * 0.45, z);
+        dummy.updateMatrix();
+        heads.setMatrixAt(idx++, dummy.matrix);
+      }
+    }
+  }
+  heads.instanceMatrix.needsUpdate = true;
+  const core = new THREE.Mesh(
+    new THREE.BoxGeometry(width, 0.72, depth),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, transparent: true, opacity: 0.55, roughness: 0.8 })
+  );
+  core.position.y = yCenter;
+  g.add(heads, core);
+  return g;
+}
+
+// ---------- 6 個獨立群組 ----------
+const groups = Array.from({ length: 6 }, () => {
+  const gr = new THREE.Group();
+  gr.visible = false;
+  scene.add(gr);
+  return gr;
+});
+
+// ===== SCENE 1: 3D Brain Point Cloud + Big Six Antigens =====
+const s1 = groups[0];
+const brainCount = 1200;
+const brainMesh = new THREE.InstancedMesh(
+  new THREE.SphereGeometry(0.065, 8, 8),
+  new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45, roughness: 0.3 }),
+  brainCount
+);
+const brainPts = [];
+{
+  const R = rng(42);
+  for (let i = 0; i < brainCount; i++) {
+    const u = R() * Math.PI * 2;
+    const v = Math.acos(2 * R() - 1);
+    const r = 2.2 + (R() - 0.5) * 0.45;
+    let x = r * Math.sin(v) * Math.cos(u) * 1.15;
+    let y = r * Math.cos(v) * 0.88 + 0.3;
+    let z = r * Math.sin(v) * Math.sin(u) * 0.92;
+    // 模擬大腦左右半球縱裂
+    if (Math.abs(z) < 0.25) z += (z >= 0 ? 0.25 : -0.25);
+    brainPts.push({ x, y, z, phase: R() * Math.PI * 2 });
+  }
+}
+s1.add(brainMesh);
+
+const bigSixSpecs = [
+  { name: 'LGI1', sub: 'AE', color: 0x38bdf8 },
+  { name: 'NMDAR', sub: 'AE', color: 0x22d3ee },
+  { name: 'CASPR2', sub: 'AE', color: 0x60a5fa },
+  { name: 'IgLON5', sub: 'AE', color: 0x818cf8 },
+  { name: 'AQP4', sub: 'NMOSD', color: 0xfb7185 },
+  { name: 'MOG', sub: 'MOGAD', color: 0xfbbf24 },
+];
+const bigSixNodes = bigSixSpecs.map((sp, i) => {
+  const mesh = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.55, 2),
+    new THREE.MeshStandardMaterial({ color: sp.color, emissive: sp.color, emissiveIntensity: 0.35, roughness: 0.25 })
+  );
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(0.78, 0.03, 8, 32),
+    new THREE.MeshBasicMaterial({ color: sp.color, transparent: true, opacity: 0.7 })
+  );
+  mesh.add(ring);
+  s1.add(mesh);
+  return { mesh, ring, ...sp };
+});
+
+// ===== SCENE 2: Fig 1 Cascade 7-Step Path =====
+const s2 = groups[1];
+const cascadeSteps = [
+  { x: -7.5, y: 1.4, c: 0xfbbf24, label: '(1) HLA II 易感 75–90%' },
+  { x: -5.0, y: -0.6, c: 0xfb7185, label: '(2) 誘因 HSVE/腫瘤/ICI' },
+  { x: -2.5, y: 1.2, c: 0x4ade80, label: '(3) T–B 細胞免疫活化' },
+  { x: 0.0,  y: -0.2, c: 0x38bdf8, label: '(4) 細胞與抗體入 CNS' },
+  { x: 2.5,  y: 1.0, c: 0xc084fc, label: '(5) 神經膠質功能失調' },
+  { x: 5.0,  y: -0.8, c: 0xf97316, label: '(6) 慢性後遺症' },
+  { x: 7.5,  y: 0.8, c: 0xef4444, label: '(7) 復發風險' },
+];
+const s2Nodes = cascadeSteps.map(st => {
+  const m = new THREE.Mesh(
+    new THREE.SphereGeometry(0.65, 24, 24),
+    new THREE.MeshStandardMaterial({ color: st.c, emissive: st.c, emissiveIntensity: 0.3, roughness: 0.3 })
+  );
+  m.position.set(st.x, st.y, 0);
+  const halo = new THREE.Mesh(
+    new THREE.TorusGeometry(0.92, 0.04, 12, 36),
+    new THREE.MeshBasicMaterial({ color: st.c, transparent: true, opacity: 0.55 })
+  );
+  m.add(halo);
+  s2.add(m);
+  return { m, halo, ...st };
+});
+// 連接管線
+const s2Curve = new THREE.CatmullRomCurve3(cascadeSteps.map(s => new THREE.Vector3(s.x, s.y, 0)));
+const s2Tube = new THREE.Mesh(
+  new THREE.TubeGeometry(s2Curve, 80, 0.1, 10, false),
+  new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.3, transparent: true, opacity: 0.65 })
+);
+s2.add(s2Tube);
+const s2Pulse = new THREE.Mesh(
+  new THREE.SphereGeometry(0.28, 16, 16),
+  new THREE.MeshBasicMaterial({ color: 0xffffff })
+);
+s2.add(s2Pulse);
+
+// ===== SCENE 3: Fig 2 Anatomical Compartments & B-cell Checkpoints =====
+const s3 = groups[2];
+const chambers = [
+  { x: -6.8, w: 3.4, c: 0x94a3b8, name: '骨髓 Bone Marrow' },
+  { x: -2.4, w: 3.0, c: 0xfb7185, name: '血液 Blood' },
+  { x: 2.2,  w: 3.8, c: 0x4ade80, name: '淋巴結生發中心' },
+  { x: 7.0,  w: 3.6, c: 0x38bdf8, name: '腦脊髓液 CSF' },
+];
+chambers.forEach(ch => {
+  const box = new THREE.Mesh(
+    new THREE.BoxGeometry(ch.w, 4.4, 3.6),
+    new THREE.MeshStandardMaterial({ color: ch.c, transparent: true, opacity: 0.14, roughness: 0.2, side: THREE.DoubleSide })
+  );
+  box.position.set(ch.x, 0, 0);
+  const wire = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(ch.w, 4.4, 3.6)),
+    new THREE.LineBasicMaterial({ color: ch.c, transparent: true, opacity: 0.55 })
+  );
+  wire.position.set(ch.x, 0, 0);
+  s3.add(box, wire);
+});
+// 兩道檢查點紅閘門
+const gate1 = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.08, 12, 32), new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.5 }));
+gate1.position.set(-4.6, 0, 0); gate1.rotation.y = Math.PI / 2;
+const gate2 = gate1.clone(); gate2.position.set(0.0, 0, 0);
+s3.add(gate1, gate2);
+
+// 動態 B 細胞 / T 細胞 / 抗體
+const s3BCells = Array.from({ length: 14 }, (_, i) => {
+  const m = new THREE.Mesh(
+    new THREE.SphereGeometry(0.24, 16, 16),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.4 })
+  );
+  s3.add(m);
+  return m;
+});
+const s3TCell = new THREE.Mesh(new THREE.SphereGeometry(0.45, 20, 20), new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x16a34a, emissiveIntensity: 0.35 }));
+s3TCell.position.set(2.2, -0.7, 0.3);
+s3.add(s3TCell);
+const s3Abs = Array.from({ length: 10 }, () => { const a = makeAntibody(0x38bdf8, 0.85); s3.add(a); return a; });
+
+// ===== SCENE 4: Fig 3A-D IgG1 Mechanisms =====
+const s4 = groups[3];
+// 4A: Synaptic cleft scale (top-left) + 4B: AQP4 + MAC + 4C: MOG Myelin + 4D: NMDAR Internalization
+const s4Membrane = makeBilayer(15, 4.5, -1.6);
+s4.add(s4Membrane);
+
+// 4A: 尺度對比桿
+const s4ScaleGroup = new THREE.Group();
+const preSyn = new THREE.Mesh(new THREE.BoxGeometry(4.5, 1.1, 3.0), new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.5 }));
+preSyn.position.set(0, 1.5, 0);
+const postSyn = new THREE.Mesh(new THREE.BoxGeometry(4.5, 1.1, 3.0), new THREE.MeshStandardMaterial({ color: 0x312e81, roughness: 0.5 }));
+postSyn.position.set(0, -1.5, 0);
+const scaleIgG = makeAntibody(0x4ade80, 1.4);
+scaleIgG.position.set(0, 0, 0);
+s4ScaleGroup.add(preSyn, postSyn, scaleIgG);
+s4.add(s4ScaleGroup);
+
+// 4B: AQP4 + C1q + MAC
+const s4AqpGroup = new THREE.Group();
+const aqpChannel = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 1.4, 16), new THREE.MeshStandardMaterial({ color: 0xc084fc, emissive: 0x7e22ce, emissiveIntensity: 0.3 }));
+aqpChannel.position.set(-1.5, -1.5, 0);
+const aqpAb = makeAntibody(0x4ade80, 1.15);
+aqpAb.position.set(-1.5, -0.2, 0);
+const macRing = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 1.6, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 0.45, side: THREE.DoubleSide }));
+macRing.position.set(1.5, -1.4, 0);
+const c1q = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.4 }));
+c1q.position.set(-0.2, 0.8, 0);
+const nkCell = new THREE.Mesh(new THREE.SphereGeometry(0.85, 20, 20), new THREE.MeshStandardMaterial({ color: 0xf472b6, transparent: true, opacity: 0.8 }));
+nkCell.position.set(4.5, 0.8, 0);
+s4AqpGroup.add(aqpChannel, aqpAb, macRing, c1q, nkCell);
+s4.add(s4AqpGroup);
+
+// 4C: MOG Myelin concentric layers
+const s4MogGroup = new THREE.Group();
+const axon = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 9, 20), new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.4 }));
+axon.rotation.z = Math.PI / 2;
+s4MogGroup.add(axon);
+const myelinRings = [1.05, 1.45, 1.85].map((r, i) => {
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 7.2 - i * 0.5, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.38, side: THREE.DoubleSide }));
+  t.rotation.z = Math.PI / 2;
+  s4MogGroup.add(t);
+  return t;
+});
+const mogAbs = [-2, 0, 2].map(x => { const a = makeAntibody(0x4ade80, 1.0); a.position.set(x, 2.3, 0); s4MogGroup.add(a); return a; });
+s4.add(s4MogGroup);
+
+// 4D: NMDAR Internalization + Ca2+ ions
+const s4NmdaGroup = new THREE.Group();
+const nmdaL = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 1.3, 16), new THREE.MeshStandardMaterial({ color: 0xfb7185, emissive: 0xe11d48, emissiveIntensity: 0.35 }));
+const nmdaR = nmdaL.clone();
+const nmdaAb = makeAntibody(0x4ade80, 1.25);
+const caIons = Array.from({ length: 16 }, () => {
+  const c = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+  s4NmdaGroup.add(c);
+  return c;
+});
+s4NmdaGroup.add(nmdaL, nmdaR, nmdaAb);
+s4.add(s4NmdaGroup);
+
+// ===== SCENE 5: Fig 3E-H IgG4 Trans-synaptic Bridge Disruption =====
+const s5 = groups[4];
+const s5PreMem = makeBilayer(13, 3.6, 2.6);
+const s5PostMem = makeBilayer(13, 3.6, -2.6);
+s5.add(s5PreMem, s5PostMem);
+// LGI1-ADAM22/23-Kv1-AMPAR bridge (left)
+const adam23 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.3, 0.55), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+adam23.position.set(-2.6, 1.7, 0);
+const kv1 = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.2, 14), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+kv1.position.set(-4.0, 2.3, 0);
+const adam22 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.3, 0.55), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+adam22.position.set(-2.6, -1.7, 0);
+const ampar = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.3, 14), new THREE.MeshStandardMaterial({ color: 0x3b82f6 }));
+ampar.position.set(-4.0, -2.3, 0);
+const lgi1Bridge = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 1.6, 8, 16), new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.35 }));
+lgi1Bridge.position.set(-2.6, 0, 0);
+const igg4Lgi1 = makeAntibody(0x38bdf8, 1.25);
+s5.add(adam23, kv1, adam22, ampar, lgi1Bridge, igg4Lgi1);
+
+// CASPR2-Contactin 2 + IgLON5 + Tau (right)
+const caspr2 = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.8, 12), new THREE.MeshStandardMaterial({ color: 0xa855f7 }));
+const contactin2 = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.8, 12), new THREE.MeshStandardMaterial({ color: 0x22d3ee }));
+const igg4Caspr = makeAntibody(0x38bdf8, 1.15);
+const tauFibrils = Array.from({ length: 8 }, (_, i) => {
+  const f = new THREE.Mesh(new THREE.TorusKnotGeometry(0.35, 0.08, 48, 8), new THREE.MeshStandardMaterial({ color: 0xfb7185, emissive: 0x9f1239, emissiveIntensity: 0.4 }));
+  f.position.set(3.6 + (i % 4) * 0.65, -1.2 + Math.floor(i / 4) * 0.7, (i % 2) * 0.4);
+  s5.add(f);
+  return f;
+});
+s5.add(caspr2, contactin2, igg4Caspr);
+
+// ===== SCENE 6: Fig 4 Three Lines of Targeted Therapy =====
+const s6 = groups[5];
+// Left: Periphery B/ASC + Shields; Center: BBB Wall + Natalizumab; Right: CNS Membrane + C5 Inhibitor
+const bbbWall = new THREE.Mesh(
+  new THREE.BoxGeometry(0.9, 6.2, 5.5),
+  new THREE.MeshStandardMaterial({ color: 0x475569, transparent: true, opacity: 0.65, roughness: 0.6 })
+);
+bbbWall.position.set(0, 0, 0);
+s6.add(bbbWall);
+const natalizumabLock = new THREE.Mesh(
+  new THREE.TorusGeometry(1.1, 0.14, 14, 36),
+  new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x16a34a, emissiveIntensity: 0.6 })
+);
+natalizumabLock.rotation.y = Math.PI / 2;
+s6.add(natalizumabLock);
+
+const s6BCells = [-5.5, -4.0, -2.5].map((x, i) => {
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.65, 20, 20), new THREE.MeshStandardMaterial({ color: 0xfb7185, emissive: 0xe11d48, emissiveIntensity: 0.35 }));
+  b.position.set(x, (i - 1) * 1.4, 0);
+  const shield = new THREE.Mesh(new THREE.SphereGeometry(0.95, 18, 18), new THREE.MeshStandardMaterial({ color: 0x4ade80, transparent: true, opacity: 0.3, wireframe: true }));
+  b.add(shield);
+  s6.add(b);
+  return { b, shield };
+});
+
+const cnsMem = makeBilayer(6.2, 4.0, -1.8);
+cnsMem.position.set(4.5, 0, 0);
+const s6Mac = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 1.5, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xf97316, side: THREE.DoubleSide }));
+s6Mac.position.set(4.5, -1.5, 0);
+const c5Shield = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 1), new THREE.MeshStandardMaterial({ color: 0x4ade80, transparent: true, opacity: 0.35, wireframe: true }));
+c5Shield.position.set(4.5, -0.2, 0);
+s6.add(cnsMem, s6Mac, c5Shield);
+
+// ---------- 投影 3D 標籤輔助 ----------
+const labelsLayer = document.getElementById('labels-layer');
+const figBadge = document.getElementById('fig-badge');
+const sceneTitle = document.getElementById('scene-title');
+const sceneSub = document.getElementById('scene-sub');
+const legendBox = document.getElementById('legend-box');
+const citeCard = document.getElementById('cite-card');
+
+let activeSceneIdx = -1;
+function updateHUD(idx) {
+  if (idx === activeSceneIdx) return;
+  activeSceneIdx = idx;
+  const sc = SCENES[idx];
+  figBadge.textContent = sc.badge;
+  sceneTitle.textContent = sc.title;
+  sceneSub.textContent = sc.sub;
+  legendBox.innerHTML = LEGENDS[idx]
+    .map(([c, txt]) => `<div class="leg-item"><span class="leg-dot" style="background:${c}"></span><span>${txt}</span></div>`)
+    .join('');
+}
+
+function renderPins(pins) {
+  const w = innerWidth, h = innerHeight;
+  const topPad = w <= 720 ? 105 : 145;
+  const botPad = CAPTURE ? 190 : (w <= 720 ? 175 : 210);
+  const sidePad = w <= 720 ? 75 : 135;
+  const html = [];
+  for (const [vec, title, sub] of pins) {
+    const p = vec.clone().project(camera);
+    if (p.z > 1) continue;
+    const x = Math.min(w - sidePad, Math.max(sidePad, (p.x * 0.5 + 0.5) * w));
+    const y = Math.min(h - botPad, Math.max(topPad, (-p.y * 0.5 + 0.5) * h));
+    html.push(`<div class="pin-label" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${title}${sub ? `<small>${sub}</small>` : ''}</div>`);
+  }
+  labelsLayer.innerHTML = html.join('');
+}
+
+const dummy = new THREE.Object3D();
+const tmpCol = new THREE.Color();
+
+function applyTime(t) {
+  const idx = Math.min(SCENES.length - 1, Math.max(0, SCENES.findIndex(s => t >= s.start && t < s.end)));
+  const useIdx = idx === -1 ? SCENES.length - 1 : idx;
+  updateHUD(useIdx);
+  groups.forEach((g, i) => { g.visible = (i === useIdx); });
+
+  const sc = SCENES[useIdx];
+  const localT = t - sc.start;
+  const p = clamp01(localT / (sc.end - sc.start));
+  const pins = [];
+  citeCard.style.opacity = '0';
+
+  if (useIdx === 0) {
+    // Scene 1: Brain + Big Six（構圖微上移避開底部字幕）
+    const rot = localT * 0.22;
+    camera.position.set(Math.sin(rot * 0.35) * 2.5, 1.9, 13.8);
+    camera.lookAt(0, -1.0, 0);
+    for (let i = 0; i < brainCount; i++) {
+      const pt = brainPts[i];
+      const pulse = 1 + 0.18 * Math.sin(localT * 2.2 + pt.phase);
+      dummy.position.set(pt.x, pt.y, pt.z);
+      dummy.scale.setScalar(pulse);
+      dummy.rotation.set(0, 0, 0);
+      dummy.updateMatrix();
+      brainMesh.setMatrixAt(i, dummy.matrix);
+    }
+    brainMesh.instanceMatrix.needsUpdate = true;
+    brainMesh.rotation.y = rot;
+
+    bigSixNodes.forEach((n, i) => {
+      const ang = (i / 6) * Math.PI * 2 + localT * 0.32;
+      const rad = 4.9;
+      n.mesh.position.set(Math.cos(ang) * rad, Math.sin(ang * 2) * 0.7 + 0.3, Math.sin(ang) * rad * 0.65);
+      n.ring.rotation.x = localT * 1.1 + i;
+      const lit = p * 6 >= i ? 1.0 : 0.35;
+      n.mesh.scale.setScalar(lit);
+      if (p * 6 >= i) {
+        pins.push([n.mesh.position.clone().add(new THREE.Vector3(0, 0.95, 0)), n.name, n.sub]);
+      }
+    });
+  } else if (useIdx === 1) {
+    // Scene 2: Fig 1 Cascade（構圖上移）
+    const camX = -5.5 + ease(p) * 11.0;
+    camera.position.set(camX, 1.5, 12.6);
+    camera.lookAt(camX, -0.8, 0);
+    const pt = s2Curve.getPointAt(clamp01(p * 1.05));
+    s2Pulse.position.copy(pt);
+    s2Nodes.forEach((n, i) => {
+      const active = p * 7 >= i ? 1.15 : 0.75;
+      n.m.scale.setScalar(active);
+      n.halo.rotation.y = localT * 1.4 + i;
+      if (Math.abs(n.x - camX) < 5.5) {
+        pins.push([new THREE.Vector3(n.x, n.y + 1.15, 0), n.label, '']);
+      }
+    });
+  } else if (useIdx === 2) {
+    // Scene 3: Fig 2 Compartments（構圖上移）
+    const camX = -5.5 + ease(p) * 11.5;
+    camera.position.set(camX, 1.8, 13.2);
+    camera.lookAt(camX, -0.85, 0);
+    s3BCells.forEach((b, i) => {
+      const prog = clamp01(p * 1.35 - i * 0.045);
+      const bx = -7.8 + prog * 15.6;
+      const by = Math.sin(prog * Math.PI * 3 + i) * 1.1;
+      b.position.set(bx, by, (i % 3 - 1) * 0.7);
+    });
+    s3Abs.forEach((a, i) => {
+      const ap = clamp01((p - 0.55) / 0.45);
+      a.visible = ap > 0;
+      a.position.set(5.6 + (i % 5) * 0.75, -1.4 + ap * 2.8 + Math.sin(localT * 2 + i) * 0.25, (i % 2 - 0.5) * 1.2);
+      a.rotation.z = localT + i;
+    });
+    pins.push([new THREE.Vector3(-6.8, 2.55, 0), '骨髓', '中樞檢查點']);
+    pins.push([new THREE.Vector3(-2.4, 2.55, 0), '血液', 'New emigrant B']);
+    pins.push([new THREE.Vector3(2.2, 2.55, 0), '淋巴結生發中心', 'SHM / CSR']);
+    pins.push([new THREE.Vector3(7.0, 2.55, 0), '腦脊髓液 CSF', 'ASC 釋放抗體']);
+  } else if (useIdx === 3) {
+    // Scene 4: Fig 3A-D IgG1
+    const sub = Math.min(3, Math.floor(p * 4));
+    s4ScaleGroup.visible = sub === 0;
+    s4AqpGroup.visible = sub === 1;
+    s4MogGroup.visible = sub === 2;
+    s4NmdaGroup.visible = sub === 3;
+    s4Membrane.visible = sub === 1 || sub === 3;
+    camera.position.set(0, 1.5, 11.2);
+    camera.lookAt(0, -1.05, 0);
+
+    if (sub === 0) {
+      const sp = seg(p, 0, 0.25);
+      scaleIgG.position.set(-2.5 + sp * 2.5, Math.sin(localT * 3) * 0.15, 0);
+      pins.push([new THREE.Vector3(0, 2.2, 0), '突觸前膜', '間隙 10–40 nm']);
+      pins.push([scaleIgG.position.clone().add(new THREE.Vector3(0, 0.9, 0)), 'IgG 抗體', '10–15 nm']);
+    } else if (sub === 1) {
+      const ap = seg(p, 0.25, 0.50);
+      aqpAb.position.y = 1.6 - ease(ap) * 1.9;
+      macRing.scale.y = 0.2 + ease(ap) * 0.9;
+      nkCell.position.x = 4.6 - ease(ap) * 1.8;
+      pins.push([new THREE.Vector3(-1.5, 0.7, 0), 'AQP4 + IgG1', 'NMOSD']);
+      pins.push([new THREE.Vector3(1.5, -0.1, 0), 'C1q → MAC 穿孔', '古典補體路徑']);
+      pins.push([nkCell.position.clone().add(new THREE.Vector3(0, 1.1, 0)), 'NK 細胞', 'ADCC 毒殺']);
+    } else if (sub === 2) {
+      const mp = seg(p, 0.50, 0.75);
+      myelinRings.forEach((r, i) => {
+        const s = 1 + mp * 0.15 * (i + 1);
+        r.scale.set(s, 1, s);
+        r.material.opacity = 0.42 - mp * 0.22;
+      });
+      mogAbs.forEach((a, i) => { a.position.y = 2.6 - ease(mp) * 0.85; });
+      pins.push([new THREE.Vector3(0, 2.4, 0), 'MOG-IgG1 攻擊髓鞘', '補體＋巨噬／微膠質細胞']);
+    } else {
+      const np = seg(p, 0.75, 1.0);
+      const sink = ease(np) * 1.6;
+      nmdaL.position.set(-1.1 + ease(np) * 0.55, -1.5 - sink, 0);
+      nmdaR.position.set(1.1 - ease(np) * 0.55, -1.5 - sink, 0);
+      nmdaAb.position.set(0, -0.35 - sink, 0);
+      caIons.forEach((c, i) => {
+        const drop = ((localT * 0.9 + i * 0.15) % 1);
+        c.visible = np < 0.7;
+        c.position.set((i % 2 === 0 ? -1.1 : 1.1) + (i % 3 - 1) * 0.12, 1.8 - drop * 4.2, 0);
+      });
+      pins.push([new THREE.Vector3(0, 0.7 - sink * 0.5, 0), 'NMDAR-IgG1 交聯內化', 'Ca²⁺ 內流減少']);
+    }
+  } else if (useIdx === 4) {
+    // Scene 5: Fig 3E-H IgG4（構圖上移）
+    camera.position.set(0, 0.9, 12.6);
+    camera.lookAt(0, -0.95, 0);
+    const bp = ease(seg(p, 0.15, 0.65));
+    igg4Lgi1.position.set(-6.0 + bp * 3.4, 0.1, 0.5);
+    lgi1Bridge.position.x = -2.6 + bp * 0.9;
+    lgi1Bridge.rotation.z = bp * 0.8;
+    kv1.position.x = -4.0 - bp * 0.9;
+    ampar.position.x = -4.0 - bp * 0.9;
+
+    const cp = ease(seg(p, 0.45, 0.9));
+    caspr2.position.set(2.0 - cp * 0.6, 0.4, 0);
+    contactin2.position.set(2.6 + cp * 0.8, 0.4, 0);
+    igg4Caspr.position.set(2.3, 2.3 - cp * 1.4, 0.4);
+    tauFibrils.forEach((f, i) => {
+      const tp = ease(seg(p, 0.65, 1.0));
+      f.scale.setScalar(0.15 + tp * 0.85);
+      f.rotation.y = localT * 0.8 + i;
+    });
+    pins.push([new THREE.Vector3(-3.3, 1.4, 0), 'LGI1–ADAM22/23 拆橋', '影響 Kv1 與 AMPAR']);
+    pins.push([new THREE.Vector3(2.3, 1.7, 0), 'CASPR2–Contactin 2 分離', '']);
+    pins.push([new THREE.Vector3(4.5, -0.1, 0), 'IgLON5 → Tau 堆積', '神經退化連結']);
+  } else {
+    // Scene 6: Fig 4 Targeted Therapies（構圖上移）
+    camera.position.set(0, 1.3, 13.6);
+    camera.lookAt(0, -0.9, 0);
+    const s1p = ease(seg(p, 0.05, 0.35));
+    const s2p = ease(seg(p, 0.35, 0.60));
+    const s3p = ease(seg(p, 0.60, 0.82));
+    s6BCells.forEach((o, i) => {
+      o.shield.scale.setScalar(0.3 + s1p * 0.85);
+      o.shield.rotation.y = localT + i;
+      o.b.scale.setScalar(1 - s1p * 0.35);
+    });
+    natalizumabLock.scale.setScalar(0.2 + s2p * 0.9);
+    c5Shield.scale.setScalar(0.2 + s3p * 0.95);
+    c5Shield.rotation.y = localT * 0.9;
+    s6Mac.scale.y = 1.0 - s3p * 0.75;
+
+    pins.push([new THREE.Vector3(-4.0, 2.5, 0), '① 周邊免疫防線', 'Anti-CD19/20/38、FcRn、IL-6R、CAR-T']);
+    pins.push([new THREE.Vector3(0.0, 2.5, 0), '② 血腦屏障防線', 'Natalizumab (VLA-4)']);
+    pins.push([new THREE.Vector3(4.5, 2.0, 0), '③ 中樞目標防線', 'C5 抑制劑 / Aquaporumab']);
+
+    if (p > 0.85) {
+      citeCard.style.opacity = String(ease(seg(p, 0.85, 0.94)));
+    }
+  }
+
+  renderPins(pins);
+  renderer.render(scene, camera);
+}
+
+// ---------- Resize & Playback ----------
+function resize() {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.fov = camera.aspect < 1 ? 58 : 42;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+const scrub = document.getElementById('scrub');
+const playBtn = document.getElementById('play');
+const muteBtn = document.getElementById('mute');
+const timeReadout = document.getElementById('time-readout');
+const sceneBtns = document.getElementById('scene-btns');
+const audioEl = document.getElementById('narration');
+const webSub = document.getElementById('web-sub');
+
+let subs = [];
+if (!CAPTURE) {
+  fetch('./subtitles.json').then(r => r.ok ? r.json() : []).then(d => { subs = d; }).catch(() => {});
+}
+
+function updateWebSub(t) {
+  if (CAPTURE || !subs.length) return;
+  const hit = subs.find(s => t >= s.start && t <= s.end);
+  if (hit) {
+    webSub.textContent = hit.text;
+    webSub.style.opacity = '1';
+  } else {
+    webSub.style.opacity = '0';
+  }
+}
+
+let curT = 0, playing = false, lastMs = performance.now();
+function syncAudioTo(t) {
+  if (!CAPTURE && audioEl && isFinite(audioEl.duration)) {
+    audioEl.currentTime = Math.min(t, Math.max(0, audioEl.duration - 0.05));
+  }
+}
+
+SCENES.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = `${i + 1}. ${s.badge.split('｜')[0]}`;
+  b.onclick = () => {
+    curT = s.start;
+    syncAudioTo(curT);
+    applyTime(curT);
+    updateWebSub(curT);
+  };
+  sceneBtns.appendChild(b);
+});
+
+playBtn.onclick = () => {
+  playing = !playing;
+  playBtn.textContent = playing ? '暫停' : '播放（含語音）';
+  playBtn.classList.toggle('active', !playing);
+  if (!CAPTURE && audioEl) {
+    if (playing) { syncAudioTo(curT); audioEl.play().catch(() => {}); }
+    else { audioEl.pause(); }
+  }
+};
+muteBtn.onclick = () => {
+  audioEl.muted = !audioEl.muted;
+  muteBtn.textContent = audioEl.muted ? '取消靜音' : '靜音';
+};
+scrub.oninput = () => {
+  playing = false;
+  playBtn.textContent = '播放（含語音）';
+  if (audioEl) audioEl.pause();
+  curT = (scrub.value / 1000) * DURATION;
+  syncAudioTo(curT);
+  applyTime(curT);
+  updateWebSub(curT);
+};
+
+if (!CAPTURE) {
+  // 網頁互動預覽預設靜態/自動慢轉；按下「播放（含語音）」後由音訊驅動同步
+  playing = !REDUCED;
+  playBtn.textContent = playing ? '暫停（無聲預覽）' : '播放（含語音）';
+  audioEl.addEventListener('ended', () => { playing = false; playBtn.textContent = '重新播放（含語音）'; });
+  (function loop(now) {
+    const dt = (now - lastMs) / 1000; lastMs = now;
+    if (playing) {
+      if (!audioEl.paused && !audioEl.ended) {
+        curT = audioEl.currentTime;
+      } else {
+        curT = (curT + dt) % DURATION;
+      }
+    }
+    scrub.value = String(Math.round((curT / DURATION) * 1000));
+    timeReadout.textContent = `${curT.toFixed(1)}s`;
+    controls.update();
+    applyTime(curT);
+    updateWebSub(curT);
+    requestAnimationFrame(loop);
+  })(lastMs);
+} else {
+  applyTime(0);
+}
+
+window.__duration = DURATION;
+window.__seek = sec => { curT = sec; applyTime(sec); };
+window.__ready = true;
+</script>
+</body>
+</html>

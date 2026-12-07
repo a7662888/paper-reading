@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>神經科學論文閱讀與 3D 機制解說｜Paper Reading</title>
+<style>
+  :root {
+    --bg: #07111f;
+    --card: rgba(15, 29, 51, 0.85);
+    --border: rgba(125, 211, 252, 0.24);
+    --ink: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #4ade80;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; min-height: 100%;
+    background: radial-gradient(circle at 20% 15%, #102a4e 0%, #07111f 62%, #040912 100%);
+    color: var(--ink);
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 48px 20px 64px; }
+  header { margin-bottom: 36px; }
+  .eyebrow {
+    display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 0.06em;
+    color: #041322; background: var(--accent); padding: 4px 12px; border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  h1 { margin: 0 0 10px; font-size: clamp(26px, 4vw, 40px); line-height: 1.25; }
+  .lead { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.6; max-width: 720px; }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 22px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .card:hover { transform: translateY(-3px); border-color: rgba(56, 189, 248, 0.6); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+  .tag {
+    background: rgba(56, 189, 248, 0.14); color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 6px; padding: 2px 8px;
+  }
+  .tag.ok { background: rgba(74, 222, 128, 0.14); color: #86efac; border-color: rgba(74, 222, 128, 0.3); }
+  .card h2 { margin: 8px 0 6px; font-size: 20px; line-height: 1.35; color: #ffffff; }
+  .card p { margin: 0; font-size: 14px; color: #cbd5e1; line-height: 1.6; }
+  .cite { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; text-decoration: none; font-size: 14px; font-weight: 700;
+    padding: 9px 16px; border-radius: 9px; background: var(--accent); color: #041322;
+  }
+  .btn.ghost {
+    background: transparent; color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); font-weight: 600;
+  }
+  footer { margin-top: 48px; color: var(--muted); font-size: 13px; border-top: 1px solid rgba(148,163,184,0.18); padding-top: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">NEUROLOGY PAPER READING · 3D EXPLAINERS</div>
+    <h1>神經科學論文閱讀與 3D 機制解說</h1>
+    <p class="lead">收錄重要神經免疫與臨床神經科學綜論之繁體中文 3D 互動解說、語音旁白與機制拆解筆記，支援電腦與手機旋轉瀏覽。</p>
+  </header>
+
+  <main class="grid">
+    <article class="card">
+      <div>
+        <div class="meta">
+          <span class="tag">Brain 2026</span>
+          <span class="tag ok">3D 互動 + 語音字幕</span>
+          <span class="tag">神經免疫 / AE / NMOSD / MOGAD</span>
+        </div>
+        <h2>CNS 自體抗體致病機制：七步串聯與精準標靶治療</h2>
+        <p>完整拆解六大自體抗原（LGI1、NMDAR、CASPR2、IgLON5、AQP4、MOG）、中樞／周邊 B 細胞檢查點逃逸、IgG1 補體穿孔與內化、IgG4 跨突觸拆橋，以及三大防線標靶治療。</p>
+        <div class="cite">Montini F, Irani SR et al. <em>Brain</em> 2026; 149(9): 2974–2993</div>
+      </div>
+      <div class="actions">
+        <a class="btn" href="./2026-brain-awag158/">開啟 3D 互動解說</a>
+        <a class="btn ghost" href="https://doi.org/10.1093/brain/awag158" target="_blank" rel="noopener">DOI 原文</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    固定論文閱讀庫：<a href="https://github.com/a7662888/paper-reading" style="color:#7dd3fc;">github.com/a7662888/paper-reading</a>
+  </footer>
+</div>
+</body>
+</html>
