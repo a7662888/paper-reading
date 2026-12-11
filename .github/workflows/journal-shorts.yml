@@ -1,0 +1,42 @@
+name: Journal Reading Shorts
+on:
+  push:
+    branches: [main]
+    paths: ['journal-reading/jobs/*.json']
+  schedule:
+    - cron: '45 21 * * 1' # Tuesday 05:45 Asia/Taipei
+    - cron: '8,19 22 * * 1' # Check delayed processing Tuesday 06:08 and 06:19
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: journal-reading-shorts
+  cancel-in-progress: false
+jobs:
+  render-review-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install rendering dependencies
+        run: |
+          sudo apt-get install -y ffmpeg fonts-noto-cjk
+          python -m pip install 'Pillow>=11,<14' 'google-api-python-client>=2.150,<3' 'google-auth>=2.35,<3'
+      - name: Validate editorial input and render vertical cards
+        run: python scripts/journal_publish.py render
+      - name: Upload only on the dedicated authorized channel
+        if: vars.JOURNAL_YOUTUBE_AUTOPUBLISH == 'true'
+        env:
+          JOURNAL_YOUTUBE_AUTOPUBLISH: ${{ vars.JOURNAL_YOUTUBE_AUTOPUBLISH }}
+          JOURNAL_YOUTUBE_CLIENT_ID: ${{ secrets.JOURNAL_YOUTUBE_CLIENT_ID }}
+          JOURNAL_YOUTUBE_CLIENT_SECRET: ${{ secrets.JOURNAL_YOUTUBE_CLIENT_SECRET }}
+          JOURNAL_YOUTUBE_REFRESH_TOKEN: ${{ secrets.JOURNAL_YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python scripts/journal_publish.py publish
