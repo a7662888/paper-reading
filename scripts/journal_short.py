@@ -50,7 +50,7 @@ def google_tts():
     if not project:
         raise ValueError('Configure the dedicated TTS project first')
     creds, _ = default(scopes=['https://www.googleapis.com/auth/cloud-platform'])
-    session = AuthorizedSession(creds.with_quota_project(project))
+    session = AuthorizedSession(creds)
     def synthesize(text, path):
         import base64
         request = {'input': {'text': text},
@@ -59,9 +59,15 @@ def google_tts():
                                    'sampleRateHertz': 24000}}
         try:
             response = session.post('https://texttospeech.googleapis.com/v1/text:synthesize',
-                                    json=request, timeout=22)
+                                    json=request, headers={'x-goog-user-project': project}, timeout=22)
         except Exception as exc:
-            raise RuntimeError(f'TTS authentication or transport failed ({type(exc).__name__}); no upload') from None
+            err = str(exc).lower()
+            markers = {'attribute condition':'OIDC_ATTRIBUTE_CONDITION','service_disabled':'API_DISABLED',
+                       'getaccesstoken':'IMPERSONATION','invalid_grant':'INVALID_GRANT',
+                       'invalid_target':'INVALID_TARGET','permission_denied':'PERMISSION_DENIED',
+                       'invalid audience':'INVALID_AUDIENCE'}
+            detail=next((label for marker,label in markers.items() if marker in err),'UNCLASSIFIED')
+            raise RuntimeError(f'TTS authentication or transport failed ({type(exc).__name__}/{detail}); no upload') from None
         if not response.ok:
             reason = 'UNKNOWN'
             try:
