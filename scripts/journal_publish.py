@@ -17,7 +17,9 @@ def git(*args):
 def save(path, obj, name):
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    git('add','--',str(path)); git('commit','-m',name); git('push','origin','HEAD:main')
+    git('add','--',str(path)); git('commit','-m',name)
+    # The digest may reach main while rendering; never force-push or clobber it.
+    git('pull','--rebase','origin','main'); git('push','origin','HEAD:main')
 
 def client():
     from google.oauth2.credentials import Credentials
