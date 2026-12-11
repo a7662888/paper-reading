@@ -61,6 +61,18 @@
     background: transparent; color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); font-weight: 600;
   }
   footer { margin-top: 48px; color: var(--muted); font-size: 13px; border-top: 1px solid rgba(148,163,184,0.18); padding-top: 18px; }
+  .grid { grid-template-columns: minmax(0,1fr); }
+  .card { min-width: 0; }
+  .digest { border-top: 1px solid var(--border); padding-top: 14px; }
+  .digest summary { color: #7dd3fc; cursor: pointer; font-weight: 700; }
+  .digest-body { margin-top: 12px; line-height: 1.65; overflow-wrap: anywhere; }
+  .digest-body h3 { margin: 1.3rem 0 .4rem; font-size: 1.05rem; }
+  .digest-body p, .digest-body li { margin-bottom: .6rem; }
+  .digest-body ul, .digest-body ol { padding-left: 1.35rem; }
+  .digest-body a { color: #7dd3fc; }
+  .digest-body table { display: block; max-width: 100%; overflow: auto; border-collapse: collapse; margin: 10px 0; font-size: .9rem; }
+  .digest-body th, .digest-body td { border: 1px solid var(--border); padding: .65rem; text-align: left; vertical-align: top; }
+  @media (max-width:540px) { .wrap { padding: 24px 12px 48px; } .card { padding: 15px; } }
 </style>
 </head>
 <body>
@@ -72,23 +84,47 @@
   </header>
 
   <main class="grid">
-    <article class="card">
+
+    <!-- journal-reading:start -->
+    <article class="card" id="doi-10-1093-brain-awag158" data-doi="10.1093/brain/awag158" data-date="2026-12-08">
       <div>
-        <div class="meta">
-          <span class="tag">Brain 2026</span>
-          <span class="tag ok">3D 互動 + 語音字幕</span>
-          <span class="tag">神經免疫 / AE / NMOSD / MOGAD</span>
-        </div>
+        <div class="meta"><span class="tag ok">Journal Reading · 2026-12-08</span><span class="tag">Brain 2026 · 敘述性綜述</span></div>
         <h2>CNS 自體抗體致病機制：七步串聯與精準標靶治療</h2>
-        <p>完整拆解六大自體抗原（LGI1、NMDAR、CASPR2、IgLON5、AQP4、MOG）、中樞／周邊 B 細胞檢查點逃逸、IgG1 補體穿孔與內化、IgG4 跨突觸拆橋，以及三大防線標靶治療。</p>
-        <div class="cite">Montini F, Irani SR et al. <em>Brain</em> 2026; 149(9): 2974–2993</div>
+        <p class="cite">Montini F et al. <em>Brain</em> 2026;149(9):2974–2993</p>
       </div>
       <div class="actions">
         <a class="btn" href="./2026-brain-awag158/">開啟 3D 互動解說</a>
-        <a class="btn ghost" href="https://youtu.be/l_D4Y4QWD-U" target="_blank" rel="noopener">YouTube 影片</a>
-        <a class="btn ghost" href="https://doi.org/10.1093/brain/awag158" target="_blank" rel="noopener">DOI 原文</a>
+        <a class="btn ghost" href="https://youtu.be/pvRdwC_5Ew8" target="_blank" rel="noopener noreferrer">觀看 YouTube 解說</a>
+        <a class="btn ghost" href="https://doi.org/10.1093/brain/awag158" target="_blank" rel="noopener noreferrer">DOI 原文</a>
       </div>
+      <details class="digest">
+        <summary>展開文獻導讀與晨會提問</summary>
+        <div class="digest-body">
+          <p>整理自 2026-12-08 導讀，依論文主文與圖表撰寫。「評讀」標示解讀與推論。</p>
+<h3>① 完整題名與書目</h3><p>Montini F, Wing E, Herman M, Pittock SJ, Lopez Chiriboga S, Flanagan EP, Irani SR. <i>The cascade to pathogenicity in autoantibody-mediated CNS diseases.</i> Brain. 2026;149:2974–2993. Advance access May 4, 2026. DOI：<a href="https://doi.org/10.1093/brain/awag158" target="_blank" rel="noopener noreferrer">10.1093/brain/awag158</a>。</p>
+<p><b>核心：</b>六種神經／膠細胞表面抗原疾病不能只以「抗體陽性」或同一免疫療法概括；遺傳、誘因、耐受失敗、細胞進入CNS與末端傷害機轉各不相同，治療應定位於真正驅動疾病的環節。</p>
+<h3>② 問題與核心假說</h3><p>作者提出「致病級聯」：遺傳易感性→感染／腫瘤／免疫檢查點抑制劑等誘發→中央與周邊免疫耐受失敗→自體反應性T/B細胞及抗體分泌細胞產生→進入／停留於CNS→抗體接觸抗原造成神經膠細胞功能障礙→復發、慢性後遺症。Fig.1–3串接時間、解剖與分子層次。</p><p>不是介入PICO。概念性P：LGI1、NMDAR、CASPR2、IgLON5、AQP4、MOG相關疾病；I/E：特定免疫途徑與抗體效應；C：六疾病間、IgG1與IgG4、不同細胞／抗原表位；O：疾病形成、臨床表型、復發與潛在治療靶點。各箭頭並非皆已在人體證明。</p>
+<h3>③ 研究設計與方法</h3><p>機制導向敘述性綜述，整合臨床流行病學、HLA與B/T細胞研究、病理、病人衍生單株抗體、細胞培養、被動轉移／主動免疫動物模型及治療經驗。無作者新收案隊列、無統一納入排除、無單一樣本數、對照、追蹤或預設主要／次要終點；無統合分析、共同統計模型或GRADE。未提供可重現系統性搜尋式、篩選流程與逐篇偏差評估。Table1為六疾病特徵／機制比較，非量化療效統合表。</p>
+<h3>④ 主要發現：按證據層次區分</h3>
+<p><b>A. 易感性與觸發（2975–2980；Fig.1、Table1）</b>LGI1的HLA-DRB1*07:01、CASPR2的DRB1*11:01、IgLON5的DQB1*05:01，在各疾病約75–90%病人出現，但對照族群亦約10–25%攜帶；【評讀】這不是發病率或診斷特異性，也不足以用HLA單獨診斷。HSV腦炎後可出現NMDAR相關自體免疫，腫瘤提供異位抗原／生發中心，免疫檢查點抑制可破壞耐受；每種疾病觸發證據強弱不同，許多個案仍無已知誘因。</p>
+<p><b>B. 免疫耐受與CNS進入（2980–2983；Fig.2）</b>CD4 T細胞協助、生發中心、類別轉換及體細胞高突變共同塑造自體反應性B細胞；不能假定只有血中抗體被動漏入腦。文中引述CSF抗原反應性B細胞／ASC富集現象：AQP4/LGI1/CASPR2研究約50–80%、NMDAR約10%，是特定研究的細胞比例／富集描述，非疾病敏感度。局部可溶抗原維持細胞的假說仍未證實；多數疾病是否形成長期CNS淋巴組織亦未定論。</p>
+<table><tr><th>疾病</th><th>主要末端機制（2983–2985；Fig.3）</th><th>治療含意／界線</th></tr>
+<tr><td>AQP4+ NMOSD</td><td>IgG1、星狀膠細胞足突密集AQP4排列有利C1q及補體MAC，亦有ADCC／旁觀者神經傷害</td><td>C5抑制有臨床支持；不能直接外推其他抗體</td></tr>
+<tr><td>MOGAD</td><td>MOG在髓鞘外表面較稀疏，組織補體較少；巨噬／微膠細胞及ADCC可能重要</td><td>細胞系過度表現可誇大補體殺傷，體外陽性非等同人體主導機制</td></tr>
+<tr><td>NMDAR腦炎</td><td>IgG雙臂交聯→受體內化／低功能；補體沉積與神經元死亡相對少</td><td>受體保護／功能恢復具合理性，但新型競爭抗體／活化劑仍主要前臨床</td></tr>
+<tr><td>LGI1腦炎</td><td>IgG4優勢；LRR表位可引發內化與Kv1.1／AMPAR改變，EPTP表位阻斷ADAM22/23結合</td><td>同一抗原不同表位／IgG亞型可不同；少數IgG1與補體／不可逆傷害也可能重要</td></tr>
+<tr><td>CASPR2疾病</td><td>IgG4相關蛋白互作、內化、突觸興奮性；CNS/PNS位置與髓鞘屏蔽影響可接近性</td><td>周邊神經過度興奮機制不必然解釋所有腦炎症狀</td></tr>
+<tr><td>IgLON5疾病</td><td>IgG1減少表面cluster／神經絲異常；IgG4互作阻斷待釐清；抗體暴露模型可誘發tau相關變化</td><td>提供免疫→退化方向性線索，但不能等同證明晚期tau病變可完全逆轉</td></tr></table>
+<p>【量化來源界線】NMDAR病人單株抗體可於培養約30分鐘改變受體／突觸電流；IgLON5抗體45–93%為IgG4；FcRn抑制典型可降低血清IgG約70%。皆為文中引用的實驗／藥效學描述，不是本文新分析，更不是臨床反應率。本文無統一effect size、95%CI、P、ARR、NNT／NNH；不自行補造。</p>
+<p><b>C. 復發與治療（2985–2987；Fig.4）</b>AQP4+ NMOSD偏終生復發性；抗體濃度本身與臨床狀態相關有限，不能單靠滴度決定停藥。急性期steroid、IVIG、PLEX可同時處理多途徑。anti-CD20不清除多數成熟漿細胞；anti-CD19涵蓋較廣，anti-CD38／proteasome inhibitor可針對漿細胞，但代價與適用疾病不同。IL-6、FcRn、補體、CAR-T、CAAR-T、抗原特異性抗體清除、競爭結合抗體與耐受性樹突細胞分別作用於不同環節。</p><p>【證據階層】AQP4+ NMOSD的部分療法有隨機試驗／核准支持（依文章撰寫時點）；CAR-T在部分疾病為個案／早期試驗；CAAR-T、aquaporumab、NMDAR工程抗體等多為前臨床或尚待人體驗證。本信未另更新各藥2026/12上市／試驗狀態，不能當即時處方／給付指南。</p>
+<h3>⑤ 臨床意義與能否改變實務</h3><p>【評讀】最能改變的是機制思考與轉介決策，不是新增通用用藥：辨認可治療的表面抗體疾病，結合相符表型、血清／CSF與腫瘤／感染線索；治療無效時考慮是持續ASC／漿細胞、局部CNS免疫、末端功能障礙還是不可逆損傷，而非僅依抗體滴度加強免疫抑制。對LGI1／IgLON5等不能用「皆IgG4」簡化，混合亞型與表位可能改變傷害。實驗性療法需專科／試驗架構，不能由機制合理直接推成療效已證。</p>
+<h3>⑥ 限制、偏差與外推性</h3><ul><li>敘述性選文，無系統檢索與確定性分級；新穎機制／作者研究可能被較重視。</li><li>六疾病證據成熟度不同，不能等量齊觀；機制圖是工作模型而非已驗證共同時間序列。</li><li>被動轉移常把抗體直接送入CSF，跳過耐受失敗與血腦進入；證明某條件下足以致病，不等同解釋自然疾病所有步驟。</li><li>人鼠抗原差異、細胞系抗原密度、補體來源與抗體濃度限制外推；IgG亞型混合使單一機制分類過簡。</li><li>人體CSF多橫斷／治療後採樣，難確定因果時間；復發風險與免疫治療交織。</li><li>缺乏跨疾病定量比較、頭對頭策略與治療分層驗證；長期認知／生活品質／神經退化逆轉未能由本綜述證明。</li><li>作者揭露產業合作、專利／授權等利益關係；這不直接否定內容，但新療法樂觀措辭宜對照證據階層。</li></ul>
+<h3>⑦ 晨會3個具體批判問題</h3><ol><li><b>抗體滴度低、病人仍差時，怎麼分辨持續免疫活性與不可逆傷害？</b>哪些臨床、MRI、CSF細胞／ASC、神經損傷標記可以支持升階，而非只延長免疫抑制造成感染？</li><li><b>anti-CD20無效是否真代表需要「更強」療法？</b>若病因是CD20陰性長壽命漿細胞或CNS局部ASC，CD19/CD38、FcRn、補體阻斷何者與該抗體機轉最匹配？目前哪部分是人體證據、哪部分仍是推論？</li><li><b>IgLON5的免疫→tau模型，如何證明臨床可逆窗口？</b>需以前瞻分期、tau／神經損傷指標與病人功能結果證明早期治療阻止退化，而不只是降低抗體；動物直接鞘內轉移是否高估自然病程的因果強度？</li></ol>
+<h3>必要資訊不足</h3><p>附件為綜述而非原始介入研究，無可填入的單一收案、對照、追蹤及主要次要終點；未提供共同量化療效／安全風險，無法計算NNT／NNH。被引用原始研究未逐篇取得全文，亦無個人原始資料，故不補造研究分母、CI或新療法實際效果。本信依主文與圖表說明整理，沒有把假說當成已驗證結果。</p>
+        </div>
+      </details>
     </article>
+    <!-- journal-reading:end -->
   </main>
 
   <footer>
