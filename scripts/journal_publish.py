@@ -6,7 +6,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from journal_short import TZ, key, read_job, render, verify_media
+from journal_short import TZ, key, read_job, render, verify_media, google_tts
 
 ROOT = Path('journal-reading')
 CHANNEL = 'UC523zMhkWsy3Cjuv0Huae5g'
@@ -57,12 +57,13 @@ def process(api,path,d,out):
     if status and not status.get('video_id'):
         print(f'{k}: prior upload intent is unresolved; manual reconciliation; not retrying.');return
     if not status:
-        verify_media(out)
+        render(d,out,synthesize=google_tts())
+        verify_media(out,narrated=True)
         # Durable, non-retriable reservation: ambiguous network outcomes cannot double-upload.
-        status={'doi':d['doi'],'status':'upload_reserved'}
+        status={'doi':d['doi'],'status':'upload_reserved','visibility':'public','narrated':True}
         save(receipt,status,'Reserve Journal Reading upload '+k)
-        meta={'snippet':{'title':d['title']+' #Shorts','description':d['citation']+'\n原文：https://doi.org/'+d['doi']+'\n文獻導讀，非個人醫療建議。',
-            'categoryId':'28','defaultLanguage':'zh-Hant'},'status':{'privacyStatus':'unlisted','selfDeclaredMadeForKids':False,'containsSyntheticMedia':True}}
+        meta={'snippet':{'title':d['title']+' #Shorts','description':d['citation']+'\n原文：https://doi.org/'+d['doi']+'\n文獻導讀，非個人醫療建議。旁白為合成語音。',
+            'categoryId':'28','defaultLanguage':'zh-Hant'},'status':{'privacyStatus':'public','selfDeclaredMadeForKids':False,'containsSyntheticMedia':True}}
         try:
             v=api.videos().insert(part='snippet,status',body=meta,media_body=MediaFileUpload(str(out),mimetype='video/mp4',resumable=True)).execute(num_retries=0)
         except Exception:
@@ -78,9 +79,9 @@ def process(api,path,d,out):
         if s.get('uploadStatus') in {'failed','rejected','deleted'}:
             raise SystemExit('YouTube did not process the video; keep link off the website.')
         if s.get('uploadStatus')=='processed':
-            if s.get('privacyStatus')!='unlisted' or v.get('snippet',{}).get('channelId')!=CHANNEL:
+            if s.get('privacyStatus')!='public' or status.get('visibility')!='public' or status.get('narrated') is not True or v.get('snippet',{}).get('channelId')!=CHANNEL:
                 raise SystemExit('Video is not available with the intended channel/visibility; do not link it.')
-            status.update(status='verified',url='https://youtu.be/'+status['video_id'])
+            status.update(status='verified',url='https://youtu.be/'+status['video_id'],channel_id=CHANNEL)
             save(receipt,status,'Verify Journal Reading YouTube link '+k);return
         if n<11:time.sleep(10)
     print(f'{k}: YouTube processing pending; no public link yet.')
@@ -88,7 +89,19 @@ def process(api,path,d,out):
 if __name__=='__main__':
     import sys
     mode=sys.argv[1]
-    if mode not in {'render','publish'}:raise SystemExit('Invalid mode')
+    if mode not in {'render','publish','preflight'}:raise SystemExit('Invalid mode')
+    if mode=='preflight':
+        import tempfile
+        import wave
+        client()
+        with tempfile.TemporaryDirectory() as tmp:
+            wav=Path(tmp)/'voice.wav'
+            google_tts()('這是文獻導讀的語音驗證，不會上傳影片。',wav)
+            with wave.open(str(wav)) as audio:
+                if audio.getnframes()/audio.getframerate()<1:
+                    raise SystemExit('TTS returned insufficient audio')
+        print('Pinned channel and Taiwan Mandarin synthesis verified. No uploads attempted.')
+        raise SystemExit(0)
     jobs=list(current_jobs())
     if not jobs: raise SystemExit(0)
     if mode=='publish' and os.environ.get('JOURNAL_YOUTUBE_AUTOPUBLISH')!='true':

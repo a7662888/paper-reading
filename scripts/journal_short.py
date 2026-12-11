@@ -1,5 +1,5 @@
 """Paper Reading only: validate a public brief and render its vertical teaching cards."""
-import argparse, datetime as dt, hashlib, json, os, re, shutil, subprocess, tempfile
+import argparse, datetime as dt, hashlib, json, os, re, subprocess, tempfile, wave
 from pathlib import Path
 
 DOI = re.compile(r'10\.\d{4,9}/[-._;()/:a-z0-9]+', re.I)
@@ -43,7 +43,30 @@ def wrap(text, draw, font, width):
             raise ValueError('Unbreakable text')
     return '\n'.join(rows)
 
-def render(d, dest):
+def google_tts():
+    from google.auth import default
+    from google.auth.transport.requests import AuthorizedSession
+    project = os.environ.get('JOURNAL_TTS_PROJECT')
+    if not project:
+        raise ValueError('Configure the dedicated TTS project first')
+    creds, _ = default(scopes=['https://www.googleapis.com/auth/cloud-platform'])
+    session = AuthorizedSession(creds.with_quota_project(project))
+    def synthesize(text, path):
+        import base64
+        request = {'input': {'text': text},
+                   'voice': {'languageCode': 'cmn-TW', 'name': 'cmn-TW-Standard-A'},
+                   'audioConfig': {'audioEncoding': 'LINEAR16', 'speakingRate': 0.94,
+                                   'sampleRateHertz': 24000}}
+        try:
+            response = session.post('https://texttospeech.googleapis.com/v1/text:synthesize',
+                                    json=request, timeout=22)
+            response.raise_for_status()
+            path.write_bytes(base64.b64decode(response.json()['audioContent'], validate=True))
+        except Exception:
+            raise RuntimeError('Taiwan Mandarin synthesis failed; no video will be uploaded') from None
+    return synthesize
+
+def render(d, dest, *, synthesize=None):
     from PIL import Image, ImageDraw, ImageFont
     def run(*cmd):
         return subprocess.check_output(cmd, stderr=subprocess.PIPE, text=True)
@@ -67,6 +90,29 @@ def render(d, dest):
                 dr.rounded_rectangle((120+n*166,1486,270+n*166,1496),5,fill='#82efde' if n<=i else '#284655')
             im.save(tmp/f'{i}.png')
         target=dest.resolve(); target.parent.mkdir(parents=True,exist_ok=True)
+        if synthesize is not None:
+            total = 0
+            for i, body in enumerate(d['cards']):
+                wav = tmp/f'{i}.wav'
+                synthesize(body, wav)
+                with wave.open(str(wav)) as w:
+                    duration = w.getnframes()/w.getframerate()
+                if not 1.5 <= duration <= 21:
+                    raise ValueError('Narration segment duration not in range')
+                total += duration + 0.5
+                run('ffmpeg','-nostdin','-v','error','-y','-loop','1','-framerate','24',
+                    '-i',str(tmp/f'{i}.png'),'-i',str(wav),'-t',str(duration+0.5),
+                    '-map','0:v:0','-map','1:a:0','-af','apad,aresample=48000',
+                    '-c:v','libx264','-threads','2','-preset','veryfast','-crf','20',
+                    '-pix_fmt','yuv420p','-c:a','aac','-ac','1','-ar','48000',str(tmp/f'{i}.mp4'))
+            if not 22 <= total <= 86:
+                raise ValueError('Narration duration not in range')
+            manifest = tmp/'concat.txt'
+            manifest.write_text(''.join(f"file '{i}.mp4'\n" for i in range(4)),encoding='utf-8')
+            run('ffmpeg','-nostdin','-v','error','-y','-f','concat','-safe','1','-i',str(manifest),
+                '-c','copy','-movflags','+faststart',str(target))
+            verify_media(target, narrated=True)
+            return
         args=[]
         for i in range(4): args+=['-framerate','24','-loop','1','-t','8','-i',str(tmp/f'{i}.png')]
         run('ffmpeg','-nostdin','-v','error','-y','-filter_complex_threads','2',*args,
@@ -75,11 +121,25 @@ def render(d, dest):
             '-pix_fmt','yuv420p','-movflags','+faststart',str(target))
         verify_media(target)
 
-def verify_media(path):
+def verify_media(path, *, narrated=False):
     p=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(path)]))
     v=[s for s in p['streams'] if s['codec_type']=='video']
-    if len(v)!=1 or (v[0]['width'],v[0]['height'],v[0]['codec_name'])!=(1080,1920,'h264') or not 31.9 <= float(p['format']['duration']) <=32.1:
+    if len(v)!=1 or (v[0]['width'],v[0]['height'],v[0]['codec_name'])!=(1080,1920,'h264'):
         raise ValueError('Unexpected video format or duration')
+    a=[s for s in p['streams'] if s['codec_type']=='audio']
+    duration=float(p['format']['duration'])
+    if narrated:
+        if len(a)!=1 or a[0]['codec_name']!='aac' or not 22 <= duration <= 87:
+            raise ValueError('Narrated media requirement not met')
+        pcm = subprocess.check_output(['ffmpeg','-nostdin','-v','error','-i',str(path),
+            '-map','0:a:0','-ac','1','-ar','8000','-f','s16le','-'])
+        from array import array
+        samples=array('h'); samples.frombytes(pcm)
+        audible=sum(abs(sample)>120 for sample in samples)
+        if audible < len(samples)*0.08:
+            raise ValueError('Narration appears silent')
+    elif a or not 31.9 <= duration <= 32.1:
+        raise ValueError('Preview format mismatch')
     subprocess.run(['ffmpeg','-nostdin','-v','error','-xerror','-i',str(path),'-f','null','-'],check=True)
 
 if __name__=='__main__':

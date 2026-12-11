@@ -7,13 +7,20 @@ on:
     - cron: '45 21 * * 1' # Tuesday 05:45 Asia/Taipei
     - cron: '8,19 22 * * 1' # Check delayed processing Tuesday 06:08 and 06:19
   workflow_dispatch:
+    inputs:
+      authorization_check:
+        description: 'Verify YouTube and TTS access, without uploading'
+        type: boolean
+        default: true
 permissions:
   contents: write
+  id-token: write
 concurrency:
   group: journal-reading-shorts
   cancel-in-progress: false
 jobs:
   render-review-publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -27,11 +34,20 @@ jobs:
         run: |
           sudo apt-get install -y ffmpeg fonts-noto-cjk
           python -m pip install 'Pillow>=11,<14' 'google-api-python-client>=2.150,<3' 'google-auth>=2.35,<3'
-      - name: Validate editorial input and render vertical cards
+      - name: Validate editorial input and render silent preview (no upload)
+        if: vars.JOURNAL_YOUTUBE_AUTOPUBLISH != 'true' && inputs.authorization_check != true
         run: python scripts/journal_publish.py render
+      - name: Authenticate dedicated Taiwan Mandarin synthesis
+        if: vars.JOURNAL_YOUTUBE_AUTOPUBLISH == 'true' || inputs.authorization_check == true
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.JOURNAL_TTS_PROJECT }}
+          workload_identity_provider: ${{ vars.JOURNAL_TTS_WIF_PROVIDER }}
+          service_account: ${{ vars.JOURNAL_TTS_SERVICE_ACCOUNT }}
       - name: Upload only on the dedicated authorized channel
-        if: vars.JOURNAL_YOUTUBE_AUTOPUBLISH == 'true'
+        if: vars.JOURNAL_YOUTUBE_AUTOPUBLISH == 'true' || inputs.authorization_check == true
         env:
+          JOURNAL_TTS_PROJECT: ${{ vars.JOURNAL_TTS_PROJECT }}
           JOURNAL_YOUTUBE_AUTOPUBLISH: ${{ vars.JOURNAL_YOUTUBE_AUTOPUBLISH }}
           JOURNAL_YOUTUBE_CLIENT_ID: ${{ secrets.JOURNAL_YOUTUBE_CLIENT_ID }}
           JOURNAL_YOUTUBE_CLIENT_SECRET: ${{ secrets.JOURNAL_YOUTUBE_CLIENT_SECRET }}
@@ -39,4 +55,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python scripts/journal_publish.py publish
+          if [ "${{ inputs.authorization_check == true }}" = 'true' ]; then
+            python scripts/journal_publish.py preflight
+          else
+            python scripts/journal_publish.py publish
+          fi
