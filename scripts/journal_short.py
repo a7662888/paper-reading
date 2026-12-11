@@ -60,10 +60,21 @@ def google_tts():
         try:
             response = session.post('https://texttospeech.googleapis.com/v1/text:synthesize',
                                     json=request, timeout=22)
-            response.raise_for_status()
+        except Exception as exc:
+            raise RuntimeError(f'TTS authentication or transport failed ({type(exc).__name__}); no upload') from None
+        if not response.ok:
+            reason = 'UNKNOWN'
+            try:
+                details = response.json().get('error', {}).get('details', [])
+                reasons = [d.get('reason', '') for d in details if isinstance(d, dict)]
+                reason = next((r for r in reasons if re.fullmatch(r'[A-Z_]{1,70}', r)), reason)
+            except (ValueError, TypeError, AttributeError):
+                pass
+            raise RuntimeError(f'TTS rejected: HTTP {response.status_code}, {reason}; no upload')
+        try:
             path.write_bytes(base64.b64decode(response.json()['audioContent'], validate=True))
-        except Exception:
-            raise RuntimeError('Taiwan Mandarin synthesis failed; no video will be uploaded') from None
+        except (ValueError, KeyError, TypeError, OSError):
+            raise RuntimeError('TTS did not return usable audio; no upload') from None
     return synthesize
 
 def render(d, dest, *, synthesize=None):
