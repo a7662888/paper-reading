@@ -73,6 +73,52 @@
   .digest-body table { display: block; max-width: 100%; overflow: auto; border-collapse: collapse; margin: 10px 0; font-size: .9rem; }
   .digest-body th, .digest-body td { border: 1px solid var(--border); padding: .65rem; text-align: left; vertical-align: top; }
   @media (max-width:540px) { .wrap { padding: 24px 12px 48px; } .card { padding: 15px; } }
+
+  /* Journal Reading: self-contained, responsive long-form reading cards. */
+  .jr-intro { border-left: 3px solid var(--accent); padding: 12px 14px; background: rgba(56,189,248,.07); border-radius: 0 9px 9px 0; }
+  .jr-intro p { line-height: 1.75; }
+  .jr-intro strong { color: #bae6fd; }
+  .digest summary { padding: 12px 14px; background: rgba(56,189,248,.09); border: 1px solid rgba(125,211,252,.25); border-radius: 9px; line-height: 1.5; }
+  .digest[open] summary { margin-bottom: 20px; }
+  .digest summary:hover { background: rgba(56,189,248,.16); }
+  .digest summary:focus-visible, .btn:focus-visible, .jr-toc a:focus-visible { outline: 2px solid #facc15; outline-offset: 3px; }
+  .digest-body { font-size: 15px; line-height: 1.82; }
+  .digest-body p, .digest-body li { font-size: 15px; line-height: 1.82; }
+  .digest-body h3 { color: #bae6fd; border-bottom: 1px solid var(--border); padding-bottom: .45rem; margin: 1.9rem 0 .8rem; font-size: 1.18rem; scroll-margin-top: 14px; }
+  .digest-body h4 { margin: 1.05rem 0 .4rem; font-size: 1rem; color: #e2e8f0; }
+  .digest-body p + p { margin-top: .7rem; }
+  .jr-keyfacts { display: grid; grid-template-columns: repeat(auto-fit,minmax(145px,1fr)); gap: 10px; margin: 4px 0 14px; }
+  .jr-stat { background: rgba(56,189,248,.06); border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px; min-width: 0; }
+  .jr-stat b { display: block; color: #7dd3fc; font-size: 1.6rem; line-height: 1.24; }
+  .jr-stat span { display: block; color: #cbd5e1; font-size: 13px; line-height: 1.5; margin-top: 5px; }
+  .jr-toc { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: rgba(148,163,184,.06); margin: 12px 0 18px; }
+  .jr-toc a { text-decoration: none; padding: 5px 9px; border-radius: 6px; background: rgba(56,189,248,.09); font-size: 13px; }
+  .jr-toc a:hover { text-decoration: underline; }
+  .jr-note { padding: 11px 14px; margin: 12px 0; background: rgba(250,204,21,.06); border-left: 3px solid #facc15; border-radius: 0 9px 9px 0; }
+  .jr-note strong { color: #fde68a; }
+  .jr-source { font-size: 13px !important; color: var(--muted) !important; }
+  .jr-table-wrap { width: 100%; max-width: 100%; overflow-x: auto; margin: 14px 0; }
+  .jr-table-wrap table { display: table; width: 100%; min-width: 510px; margin: 0; }
+  .digest-body th { color: #bae6fd; background: rgba(56,189,248,.08); }
+  .jr-bars { margin: 14px 0; padding: 14px; border: 1px solid var(--border); border-radius: 12px; }
+  .jr-bars figcaption { color: #bae6fd; font-weight: 700; margin-bottom: 10px; }
+  .jr-bar-group { margin: 12px 0 15px; }
+  .jr-bar-title { font-size: .93rem; font-weight: 700; }
+  .jr-bar-row { display: grid; grid-template-columns: 74px minmax(0,1fr) 54px; gap: 8px; align-items: center; margin-top: 6px; font-size: .83rem; color: #cbd5e1; }
+  .jr-track { height: 12px; border-radius: 6px; background: rgba(148,163,184,.11); overflow: hidden; }
+  .jr-fill { height: 100%; border-radius: 6px; background: #38bdf8; }
+  .jr-fill.expected { background: #94a3b8; }
+  .jr-bar-row b { text-align: right; font-variant-numeric: tabular-nums; }
+  .jr-qa { border-left: 2px solid rgba(125,211,252,.4); padding-left: 14px; margin: 15px 0; }
+  .jr-qa h4 { color: #bae6fd; }
+  @media (max-width: 540px) {
+    .jr-keyfacts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .jr-stat { padding: 10px; }
+    .jr-stat b { font-size: 1.35rem; }
+    .digest-body p, .digest-body li { font-size: 15px; }
+    .jr-bar-row { grid-template-columns: 62px minmax(0,1fr) 48px; gap: 6px; }
+    .jr-bars { padding: 10px; }
+  }
 </style>
 </head>
 <body>
@@ -80,18 +126,113 @@
   <header>
     <div class="eyebrow">NEUROLOGY PAPER READING · 3D EXPLAINERS</div>
     <h1>神經科學論文閱讀與 3D 機制解說</h1>
-    <p class="lead">收錄重要神經免疫與臨床神經科學綜論之繁體中文 3D 互動解說、語音旁白與機制拆解筆記，支援電腦與手機旋轉瀏覽。</p>
+    <p class="lead">每週 Journal Reading 深度導讀：從核心臨床問題、研究設計、原文數據到批判評讀與晨會討論，並收錄可取得的 3D 互動解說及有聲影片。</p>
   </header>
 
   <main class="grid">
 
     <!-- journal-reading:start -->
+    <article class="card" id="doi-10-1093-rheumatology-keaf238" data-doi="10.1093/rheumatology/keaf238" data-date="2026-12-15">
+      <div>
+        <div class="meta"><span class="tag ok">Journal Reading · 2026-12-15</span><span class="tag">Rheumatology · 全文查核</span><span class="tag">多中心回溯性世代</span></div>
+        <h2>Statin 肌病何時不只是藥物副作用？Anti-HMGCR 免疫媒介壞死性肌病的發生率、表現與預後</h2>
+        <p class="cite">Khoo T, Tan E, Limaye V, et al. <em>Rheumatology (Oxford).</em> 2025;64(9):4995–5003. PMID 40347460.</p>
+      </div>
+      <div class="jr-intro"><p><strong>臨床核心問題：</strong>服用 statin 的病人出現 CK 升高與近端肌無力，究竟是常見、可逆的肌毒性，還是即使停藥也可能持續的自體免疫肌病？沒有使用 statin 的病人能否有相同疾病？這項研究為罕病提供實際發生率及臨床病程資料。</p></div>
+      <div class="actions">
+        <a class="btn ghost" href="https://doi.org/10.1093/rheumatology/keaf238" target="_blank" rel="noopener noreferrer">DOI 原文</a>
+        <a class="btn ghost" href="https://pubmed.ncbi.nlm.nih.gov/40347460/" target="_blank" rel="noopener noreferrer">PubMed</a>
+        <span class="tag" data-video-status="pending">有聲短片待驗證</span>
+      </div>
+      <details class="digest">
+        <summary>展開文獻導讀與討論提問</summary>
+        <div class="digest-body" data-editorial-format="deep-reading-v1">
+          <div class="jr-keyfacts">
+            <div class="jr-stat"><b>109</b><span>英澳四地確診病例（2018–2023）</span></div>
+            <div class="jr-stat"><b>2.9</b><span>每百萬成人年發生病例數</span></div>
+            <div class="jr-stat"><b>20.4–24.1</b><span>每百萬 statin 使用者年發生病例數</span></div>
+            <div class="jr-stat"><b>46.2%</b><span>最後一次追蹤肌力恢復正常（48/104）</span></div>
+          </div>
+          <p class="jr-source">已核對 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12407235/" target="_blank" rel="noopener noreferrer">原文公開全文（PMC12407235）</a>，Results、Tables 1–4 及 Discussion；以下為獨立評讀，數字依原文分母。原著為 2025 年正式刊登，晨會日期為 2026-12-15。</p>
+          <nav class="jr-toc" aria-label="Anti-HMGCR 文獻導讀目錄"><a href="#hmgcr-keaf238-question">1 研究問題</a><a href="#hmgcr-keaf238-background">2 病生理機制</a><a href="#hmgcr-keaf238-methods">3 設計與方法</a><a href="#hmgcr-keaf238-results">4 原文數據</a><a href="#hmgcr-keaf238-appraisal">5 批判評讀</a><a href="#hmgcr-keaf238-clinical">6 臨床轉譯</a><a href="#hmgcr-keaf238-questions">7 晨會問答</a><a href="#hmgcr-keaf238-summary">8 速查與文獻</a></nav>
+          <h3 id="hmgcr-keaf238-question">① 為什麼這個研究值得讀？</h3>
+          <p>Anti-HMGCR IMNM（immune-mediated necrotizing myopathy，免疫媒介壞死性肌病）雖與 statin 暴露有關，但真正的年發生率以往缺乏直接、跨地區的臨床資料。作者利用英國與澳洲的集中抗體檢驗及專科病例紀錄，估計成人與 statin 使用者發生率，並描述不曾使用 statin、少數自行緩解及持續疾患等異質表型。</p>
+          <p><b>核心問題（PECO）：</b>在四地成人中，以有或無 statin 暴露及地域為描述性比較，觀察符合 ENMC 診斷的 anti-HMGCR IMNM 新病例及病程。沒有未暴露配對隊列或隨機分派，不能用此研究直接估計 statin 的因果風險比。</p>
+          <h3 id="hmgcr-keaf238-background">② 病生理：為什麼停用 statin 有時仍不會好？</h3>
+          <p>HMG-CoA reductase（HMGCR，3-羥基-3-甲基戊二醯輔酶 A 還原酶）是膽固醇合成路徑的重要酵素，也是這一類自體抗體的標的。Statin 抑制 HMGCR，與抗原表現改變有關。</p>
+          <div class="jr-table-wrap"><table><thead><tr><th scope="col">比較</th><th scope="col">一般 statin 肌毒性</th><th scope="col">Anti-HMGCR IMNM</th></tr></thead><tbody>
+            <tr><td>主要機制</td><td>藥物相關肌纖維損害；非此抗體所定義的自體免疫機轉</td><td>免疫反應針對 HMGCR；再生肌纖維抗原表現可能使反應延續</td></tr>
+            <tr><td>常見臨床線索</td><td>肌痛、肌無力、CK 可正常或升高</td><td>近端肌無力、明顯 CK 升高；部分呈進行性或慢性病程</td></tr>
+            <tr><td>停藥後</td><td>通常逐漸改善，時程依嚴重度而異</td><td>可持續高 CK 或無力；少數自行緩解的例外見本研究</td></tr>
+            <tr><td>anti-HMGCR 檢驗</td><td>在一般肌毒性中通常不預期陽性</td><td>須在相符的臨床、CK 與檢驗表現中判讀</td></tr>
+          </tbody></table></div>
+          <p><strong>機制證據：</strong><a href="https://doi.org/10.1002/art.30156" target="_blank" rel="noopener noreferrer">Mammen 等（2011）原始研究</a> 發現 statin 可誘導細胞 HMGCR 相關靶抗原表現，且 anti-HMGCR 陽性肌病的再生肌纖維有 HMGCR 上調，支持免疫反應在停藥後可能持續的模型。這不是 Khoo 此次世代研究直接驗證的因果機制。</p>
+          <h3 id="hmgcr-keaf238-methods">③ 研究如何得到罕病發生率？</h3>
+          <ul>
+            <li><b>病例與期間：</b>2018–2023 年，Greater Manchester、Bristol、Western Australia 與 South Australia，成人 ≥18 歲；專科轉介與檢驗紀錄交叉比對，排除缺乏相符臨床或檢查、經專家判斷為偽陽性的個案。</li>
+            <li><b>定義：</b>採 ENMC 臨床分類脈絡，結合 anti-HMGCR、CK 升高與近端肌無力；肌肉切片不是所有病人都需符合的必要條件。UK 使用化學冷光免疫分析（陽性 &gt;20 CU），WA/SA 使用 ELISA（&gt;11 RU），不能直接比較兩平台濃度。</li>
+            <li><b>發生率分母：</b>2021 年人口普查約 628 萬成人（實際普查提供 ≥20 歲，近似 ≥18 歲）；statin 使用者則由 UK 處方人口比例、澳洲 PBS 2019–2023 處方資料估算，各地分母來源與時段不完全相同。</li>
+            <li><b>病程與統計：</b>描述性統計、Fisher 精確檢定與 Mann–Whitney U；追蹤中以最後一次就診 CK 與肌力是否正常作實用終點，因標準化肌炎活動量表並非每位都有記錄。中位追蹤 2.3（IQR 1.5–4.2）年。</li>
+          </ul>
+          <h3 id="hmgcr-keaf238-results">④ 主要數據：罕見，但未必是良性短期病程</h3>
+          <h4>發生率（Table 2 與 Incidence）</h4>
+          <div class="jr-table-wrap"><table><thead><tr><th scope="col">比較基準</th><th scope="col">發生率（每百萬／年）</th><th scope="col">怎麼解讀</th></tr></thead><tbody>
+            <tr><td>四地成人</td><td>2.9</td><td>109 例、6 年及約 628 萬成人；依總人年估算</td></tr>
+            <tr><td>UK 兩地 statin 使用者</td><td>20.4</td><td>約每 49,114 名使用者一年 1 例</td></tr>
+            <tr><td>澳洲兩州 statin 使用者</td><td>24.1</td><td>約每 41,531 名使用者一年 1 例</td></tr>
+          </tbody></table></div>
+          <p>四地成人發生率介於 2.6–3.7／百萬人年；合併估計與地區統計支持疾病罕見。這些是估計的<b>每年發生率</b>，不是終身累積風險，也不是 statin 與非使用者的相對風險。原文未提供上述發生率的 95% CI；不得把小數點當作高度精確。</p>
+          <h4>多樣臨床表型（Table 1、3、4）</h4>
+          <ul>
+            <li>101/109 曾使用 statin，其中 77/101 使用 atorvastatin；抗體檢出前用藥時間中位 3 年（約 1 個月至 23 年）。缺乏各藥物的精確暴露人年，不能由 77/101 推論 atorvastatin 具最高因果風險。</li>
+            <li>8/109 未曾使用 statin（約 7.3%），中位年齡 46 歲 vs 67 歲（P=0.02），吞嚥困難 4/8 vs 14/94（P=0.03），較常在抗體檢出後修改原先的肌病分類（5/8 vs 16/101，P=0.007）。這是極小亞組，未做充分混雜校正。</li>
+            <li>全組 CK 峰值中位 7,020 IU/L；肌切片共 58 人，46 人具有 IMNM 組織診斷。少數 5 位呈現未使用免疫抑制也恢復的表型，CK 正常化所需時間中位約 334 天，不能作為一般等待策略的依據。</li>
+          </ul>
+          <h4>追蹤結果（Table 1；分母依可評估資料）</h4>
+          <figure class="jr-bars" aria-label="最後追蹤的病程與治療結果">
+            <figcaption>不同追蹤終點的觀察比例（非比較療效）</figcaption>
+            <div class="jr-bar-row"><span>CK 正常</span><div class="jr-track" aria-hidden="true"><div class="jr-fill" style="width:47.6%"></div></div><b>47.6%</b></div><p class="jr-source">50/105 人</p>
+            <div class="jr-bar-row"><span>肌力正常</span><div class="jr-track" aria-hidden="true"><div class="jr-fill" style="width:46.2%"></div></div><b>46.2%</b></div><p class="jr-source">48/104 人</p>
+            <div class="jr-bar-row"><span>曾用 IVIg</span><div class="jr-track" aria-hidden="true"><div class="jr-fill" style="width:45.7%"></div></div><b>45.7%</b></div><p class="jr-source">48/105 人</p>
+            <div class="jr-bar-row"><span>仍用類固醇</span><div class="jr-track" aria-hidden="true"><div class="jr-fill" style="width:44.8%"></div></div><b>44.8%</b></div><p class="jr-source">追蹤超過 12 個月者 30/67</p>
+            <p class="jr-source">依原文 Table 1 的報告比例重新繪製；不同指標分母不一、不是同一終點或治療組比較。</p>
+          </figure>
+          <p class="jr-source">數字查核註：摘要女性寫為 51%，正文與 Table 1 均為 51/109（46.8%），採後者；摘要未使用 statin 的比例 7.5% 亦與 8/109 稍有出入，採人數重算約 7.3%。原著切片小計 46/58 約 79.3%，表中印為 78%；以人數呈現。CK 最大值在 Table 3 與全組敘述存在不一致，因此不以最大值作重要結論。</p>
+          <h3 id="hmgcr-keaf238-appraisal">⑤ 結果可以解釋到哪裡？獨立批判評讀</h3>
+          <ol>
+            <li><b>病例辨識偏差：</b>專科與集中檢驗交叉搜尋是優點，但檢驗量隨時間增加，未受檢、偏遠地區與無 statin 暴露者容易漏診。因此可能低估真實病例，年度波動不能直接解讀為病因變化。UK 與澳洲抗體陽性檢驗率也不等於臨床確診率。</li>
+            <li><b>分母與暴露：</b>兩國藥物使用量來源不同，2018 澳洲 PBS 資料缺失，年齡分母近似，沒有完整個人層級用藥人年及非暴露者的可比群。糖尿病與高血脂本身會影響 statin 指徵；不能計算可靠的因果 RR/HR 或 NNH。</li>
+            <li><b>亞組與多重比較：</b>statin-naïve 僅 8 例，P 值提示線索而非族群差異定論；族裔、年齡、轉介與檢驗策略可能同時影響分組。八名中的吞嚥困難一人變動即可造成大幅比例差。</li>
+            <li><b>療程異質與結局：</b>不同地區 IVIg/rituximab 可近性不同，藥物由疾病嚴重程度決定（confounding by indication）；最後追蹤時的肌力／CK 正常化缺乏統一時點或標準化肌力測量。不能比較哪種療法更有效，也不能從較高用藥比例直接推論療效或毒性。</li>
+            <li><b>外推性：</b>約 80% 受試者為白人；台灣或亞洲的 statin-naïve 表型可能不同，需本地人口分母與標準化抗體檢測。研究中的腫瘤訊號未經年齡匹配且可能受加強篩檢影響，不能據此得出獨立癌症風險。</li>
+          </ol>
+          <h3 id="hmgcr-keaf238-clinical">⑥ 臨床思考：避免兩個方向的過度解讀</h3>
+          <p>這篇最直接改變的是鑑別診斷的警覺：遇到持續或進展的對稱性近端無力與明顯 CK 升高，即便已停 statin、甚至從未服用 statin，也須將 anti-HMGCR IMNM 與其他炎症、代謝或遺傳性肌病納入評估。吞嚥、呼吸與功能狀態比單一 CK 更能完整描述病人負擔。</p>
+          <p>同時，不可因每年每百萬 statin 使用者約 20–24 例就勸所有病人停藥；研究並未衡量個人心血管獲益與傷害，也未比較免疫治療方案。少數自限表型更不能成為延誤專科評估的理由。後續研究可把客觀肌力、吞嚥指標、CK、生活功能及治療曝露標準化，在多國前瞻性世代比較長期緩解與復發。</p>
+          <h3 id="hmgcr-keaf238-questions">⑦ 晨會三問與參考討論方向</h3>
+          <div class="jr-qa"><h4>Q1｜2.9 與 20.4–24.1 能否相除，得到 statin 使 IMNM 增加約八倍的風險？</h4><p><strong>討論方向：</strong>不能。成人分母本來包含 statin 使用者、非使用者及相異族群；處方分母另以人口資料估計，且 numerator 需確認是否同一暴露定義。要估算因果 RR/HR，須有個人曝露人年、未暴露比較組、共病/年齡等混雜校正及確診一致性。</p></div>
+          <div class="jr-qa"><h4>Q2｜沒有 statin 暴露、CK 顯著升高又呈慢性近端無力，是否仍應考慮 anti-HMGCR？</h4><p><strong>討論方向：</strong>是，原文八名未暴露者顯示 statin 不是診斷必要條件。需結合肌力、CK、抗體平台、肌肉 MRI 與必要時病理及遺傳鑑別；同時看吞嚥症狀與病程。抗體結果存在偽陽性可能，不可脫離表型當作診斷。</p></div>
+          <div class="jr-qa"><h4>Q3｜最後一次就診 CK 正常但肌力仍差，能否視為治療失敗並直接升階？</h4><p><strong>討論方向：</strong>不宜只依一個指標。應分離持續活動性免疫損傷、不可逆肌肉脂肪替代、失用及類固醇肌病等可能性；分析標準化肌力、功能、影像與 CK 趨勢。此觀察研究的 IVIg 使用率及正常化比例不能直接回答哪種療法更佳。</p></div>
+          <h3 id="hmgcr-keaf238-summary">⑧ 一分鐘研究速查與延伸閱讀</h3>
+          <div class="jr-table-wrap"><table><tbody>
+            <tr><th scope="row">樣本</th><td>四地 109 例，2018–2023 年；非介入</td></tr>
+            <tr><th scope="row">最具臨床價值數據</th><td>成人 2.9／百萬人年；statin 使用者 20.4–24.1／百萬使用者年；48/104 最後肌力正常</td></tr>
+            <tr><th scope="row">最重要反常識</th><td>可發生於從未服用 statin 者，亦有少數自限型</td></tr>
+            <tr><th scope="row">不能回答</th><td>個別 statin 因果風險、最佳免疫治療或精確本地發生率</td></tr>
+          </tbody></table></div>
+          <p><b>完整文獻：</b>Khoo T, Tan E, Limaye V, et al. <i>The incidence of anti-HMGCR immune-mediated necrotizing myopathy: an Australian and UK retrospective multi-site cohort study.</i> Rheumatology (Oxford). 2025;64(9):4995–5003. <a href="https://doi.org/10.1093/rheumatology/keaf238" target="_blank" rel="noopener noreferrer">DOI 10.1093/rheumatology/keaf238</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/40347460/" target="_blank" rel="noopener noreferrer">PMID 40347460</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12407235/" target="_blank" rel="noopener noreferrer">全文</a>。</p>
+          <p><b>延伸原始研究：</b>Mammen AL, et al. Autoantibodies against 3-hydroxy-3-methylglutaryl-coenzyme A reductase in patients with statin-associated autoimmune myopathy. Arthritis Rheum. 2011. <a href="https://doi.org/10.1002/art.30156" target="_blank" rel="noopener noreferrer">DOI 10.1002/art.30156</a>；<a href="https://pubmed.ncbi.nlm.nih.gov/21360500/" target="_blank" rel="noopener noreferrer">PMID 21360500</a>（摘要查核）。理解 HMGCR 抗原與再生肌纖維在持續免疫的角色。</p>
+          <div class="jr-note"><p><strong>帶走一句話：</strong>Anti-HMGCR IMNM 的年發生率極低，卻可能持續無力；臨床警覺應建立在相符表型與客觀檢查，而非單憑 statin 使用史。</p></div>
+        </div>
+      </details>
+    </article>
     <article class="card" id="doi-10-1002-alz-72044" data-doi="10.1002/alz.72044" data-date="2026-12-11" data-kind="pipeline-test">
       <div>
-        <div class="meta"><span class="tag">測試新增 · 2026-12-11</span><span class="tag">Alzheimer’s &amp; Dementia · 全文評讀</span></div>
+        <div class="meta"><span class="tag">測試新增 · 2026-12-11</span><span class="tag ok">Alzheimer’s &amp; Dementia · 全文查核</span><span class="tag">橫斷面次級分析</span></div>
         <h2>超高齡仍認知健康：是較少累積阿茲海默症病理，還是對病理有韌性？</h2>
         <p class="cite">Cooper JG, Ghodsi M, Ahmed N, et al. <em>Alzheimers Dement.</em> 2026;22(12):e72044. PMID 43133761.</p>
       </div>
+      <div class="jr-intro"><p><strong>臨床核心問題：</strong>同樣活到 88 歲、認知功能仍佳，腦內病理是否真的較少？這篇研究用血液標記探索兩種不同的健康老化途徑，但不能據此將每位長者分為「抗性」或「韌性」。</p></div>
       <div class="actions">
         <a class="btn ghost" href="https://doi.org/10.1002/alz.72044" target="_blank" rel="noopener noreferrer">DOI 原文</a>
         <a class="btn ghost" href="https://pubmed.ncbi.nlm.nih.gov/43133761/" target="_blank" rel="noopener noreferrer">PubMed</a>
@@ -99,19 +240,81 @@
       </div>
       <details class="digest">
         <summary>展開文獻導讀與討論提問</summary>
-        <div class="digest-body">
-          <h3>① 研究問題</h3><p>長壽且認知健康的長者，是因為較少累積阿茲海默症（AD）病理（抗性，resistance），還是雖有病理仍維持認知（韌性，resilience）？作者比較四種血漿標記在高齡健康族群的分布。</p>
-          <h3>② 設計與對照</h3><p>加拿大 Super Seniors 樣本的橫斷面二次分析，共 480 人，年齡 ≥80 歲。受試者自報未曾診斷失智、癌症、糖尿病、心血管病或重大肺病。以 Simoa 測量 Aβ42/40、p-tau181、NfL、GFAP，將觀測分位與加拿大健康調查 2,500 人（3–79 歲）的年齡常模比較；80 歲以上的參考值外推至 105 歲，並非實測的同齡對照。</p>
-          <h3>③ 結果</h3><ul>
-            <li>108/480 人（22.5%）Aβ42/40 高於常模第 95 百分位（預期 5%）；124/480 人（25.8%）p-tau181 低於第 3 百分位（預期 3%）。GFAP 分布與常模接近；NfL 大致相似，低四分位略富集（表 1、圖 2）。</li>
-            <li>183 人（38%）同時符合 Aβ42/40 高於第 75 百分位及 p-tau181 低於第 25 百分位。這個依標記劃分的探索性亞組中，已完成基因分型者的 APOE ε4 帶因比例為 12%，其餘長者為 27%（Fisher 精確檢定，P=0.0006；表 2）。這不代表 38% 已由影像或病理證實具有抗性。</li>
+        <div class="digest-body" data-editorial-format="deep-reading-v1">
+          <div class="jr-keyfacts">
+            <div class="jr-stat"><b>480</b><span>Super Seniors（≥80 歲）</span></div>
+            <div class="jr-stat"><b>88 歲</b><span>年齡中位數；MMSE 29</span></div>
+            <div class="jr-stat"><b>38%</b><span>183 人符合兩項有利血液標記條件</span></div>
+            <div class="jr-stat"><b>未驗證</b><span>缺 PET／CSF／病理確認；非診斷試驗</span></div>
+          </div>
+          <p class="jr-source">查核層級：已閱讀 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13834509/" target="_blank" rel="noopener noreferrer">原著公開全文（PMC13834509）</a>，重點數值依 Results、Table 1–2、Figure 1–2；以下為獨立整理與評讀，未重製原著圖表。更新：2026-12-14。</p>
+          <nav class="jr-toc" aria-label="Cooper 文獻導讀目錄"><a href="#cooper-72044-question">1 研究問題</a><a href="#cooper-72044-background">2 病生理背景</a><a href="#cooper-72044-methods">3 設計與方法</a><a href="#cooper-72044-results">4 結果與統計</a><a href="#cooper-72044-appraisal">5 證據判讀</a><a href="#cooper-72044-clinical">6 臨床應用</a><a href="#cooper-72044-questions">7 晨會問答</a><a href="#cooper-72044-summary">8 速查與文獻</a></nav>
+          <h3 id="cooper-72044-question">① 研究想解決什麼？</h3>
+          <p><strong>抗性（resistance）</strong>是病理累積比預期少；<strong>韌性（resilience）</strong>則是病理已存在，認知表現卻相對保留。對於認知健康的超高齡者，僅看 MMSE 無法區分這兩條路。</p>
+          <p>作者假設：若 Super Seniors 具有抗性，相對於年齡預期分布，AD 相關標記應較偏向有利端，而不一定所有神經退化指標都是如此。這不是治療效果的 PICO，而是兩個來源族群的生物標記分布比較。</p>
+          <h3 id="cooper-72044-background">② 四項血液標記如何對應腦內病理？</h3>
+          <div class="jr-table-wrap"><table><thead><tr><th scope="col">指標</th><th scope="col">生物學解讀</th><th scope="col">本研究想看到的方向</th></tr></thead><tbody>
+            <tr><td>Aβ42/40</td><td>血液中 Aβ42 與 Aβ40 的比值；與腦類澱粉沉積負荷相關</td><td>比值相對較高，與較低類澱粉負荷相符</td></tr>
+            <tr><td>p-tau181</td><td>與 AD 類澱粉相關的 tau 磷酸化反應有關</td><td>相對較低，支持較少 AD 相關病理訊號</td></tr>
+            <tr><td>NfL</td><td>神經軸突受損指標，並非 AD 專一</td><td>若仍在同齡預期範圍，表示未必所有退化過程都減少</td></tr>
+            <tr><td>GFAP</td><td>星狀膠細胞反應指標，非特異</td><td>可能保持一般年齡相關分布</td></tr>
+          </tbody></table></div>
+          <p><strong>評讀：</strong>血液濃度由病理產生、周邊清除、檢驗平台與共病共同影響。相對有利的分布是間接線索，不能直接等同 PET 陰性、沒有 tau 病理或不會罹患失智。</p>
+          <h3 id="cooper-72044-methods">③ 研究設計：比較的到底是誰？</h3>
+          <ul>
+            <li><b>研究族群：</b>Super Seniors Study 第一期 2004–2007 年庫存血漿，480 位 ≥80 歲長者；排除已知失智、癌症、糖尿病、心血管病與重大肺病，並依病史及處方核對。中位年齡 88（IQR 87–90）歲，325 人為女性，MMSE 中位 29（IQR 28–30），代表高度篩選族群。</li>
+            <li><b>參照族群：</b>Canadian Health Measures Survey 2016–2017 年的 2,500 位 3–79 歲參與者，先以 GAMLSS 估計各年齡百分位，再以 70–79 歲各百分位的線性回歸外推至 105 歲。真正的 80–105 歲參考分布未實際量測。</li>
+            <li><b>生物樣本與品質：</b>EDTA 血漿冷凍保存於 −80°C；Simoa HD-X，四項指標重複測定取平均。研究樣本與參照有部分相同試劑批次，但參照本身含兩個批次且未做跨批次校正；血漿品管跨盤 CV 3.7%–18%。</li>
+            <li><b>統計：</b>以 Mee 比例差與 95% CI 比較各分位區間的實際與預期人數，再除以預期比例得到相對偏移。探索性分組：Aβ42/40 &gt; P75 且 p-tau181 &lt; P25 為 biomarker super，其他為 clinically super；連續及類別變項分別用 Mann–Whitney U 與 Fisher exact test。</li>
           </ul>
-          <h3>④ 臨床意義與限制</h3><p>部分長者的血漿分布與較低 AD 病理負荷相符，但沒有 PET、腦脊髓液或病理驗證，也沒有縱向認知終點，無法用來排除個人的 AD 病理或區分抗性與韌性。極健康族群的招募造成選擇與存活偏差；≥80 歲常模是外推，且樣本最長保存近 20 年，兩世代採樣時間也不同。研究不是診斷效度或治療試驗，不應據此調整切點或治療。</p>
-          <h3>⑤ 三個討論問題</h3><ol>
-            <li>若改用同年齡、同平台、同採樣期的實測對照，兩個標記的分位偏移還會出現嗎？</li>
-            <li>要用哪些 PET／CSF 結果和縱向認知終點，才能把「病理少」和「有病理但功能保留」分開？</li>
-            <li>在高度篩選的存活者中，APOE、性別與腎功能可能如何改變這些標記的分布與外推性？</li>
+          <div class="jr-note"><p><strong>關鍵區分：</strong>不是 480 名病人配對 480 名同齡對照，也不是前瞻性追蹤。百分位的預期比例是模型參照；沒有「失智發生風險降低」的效應量。</p></div>
+          <h3 id="cooper-72044-results">④ 結果：AD 相關訊號偏向有利端，其他標記未全面偏移</h3>
+          <h4>主要分布（原著 Table 1、Figure 1–2）</h4>
+          <figure class="jr-bars" aria-label="血漿標記百分位觀察比例與常模預期比例">
+            <figcaption>480 人中落入特定百分位區間的比例</figcaption>
+            <div class="jr-bar-group"><div class="jr-bar-title">Aβ42/40 高於第 75 百分位</div><div class="jr-bar-row"><span>觀察值</span><div class="jr-track" aria-hidden="true"><div class="jr-fill" style="width:59.2%"></div></div><b>59.2%</b></div><div class="jr-bar-row"><span>常模預期</span><div class="jr-track" aria-hidden="true"><div class="jr-fill expected" style="width:25%"></div></div><b>25%</b></div></div>
+            <div class="jr-bar-group"><div class="jr-bar-title">Aβ42/40 高於第 95 百分位</div><div class="jr-bar-row"><span>觀察值</span><div class="jr-track" aria-hidden="true"><div class="jr-fill" style="width:22.5%"></div></div><b>22.5%</b></div><div class="jr-bar-row"><span>常模預期</span><div class="jr-track" aria-hidden="true"><div class="jr-fill expected" style="width:5%"></div></div><b>5%</b></div></div>
+            <div class="jr-bar-group"><div class="jr-bar-title">p-tau181 低於第 25 百分位</div><div class="jr-bar-row"><span>觀察值</span><div class="jr-track" aria-hidden="true"><div class="jr-fill" style="width:59.2%"></div></div><b>59.2%</b></div><div class="jr-bar-row"><span>常模預期</span><div class="jr-track" aria-hidden="true"><div class="jr-fill expected" style="width:25%"></div></div><b>25%</b></div></div>
+            <div class="jr-bar-group"><div class="jr-bar-title">p-tau181 低於第 3 百分位</div><div class="jr-bar-row"><span>觀察值</span><div class="jr-track" aria-hidden="true"><div class="jr-fill" style="width:25.8%"></div></div><b>25.8%</b></div><div class="jr-bar-row"><span>常模預期</span><div class="jr-track" aria-hidden="true"><div class="jr-fill expected" style="width:3%"></div></div><b>3%</b></div></div>
+            <p class="jr-source">自原著 Table 1 彙總四項結果重繪，橫條以 0–100% 為同一尺度；藍色為實際、灰色為外推常模預期，不是疾病機率或療效。</p>
+          </figure>
+          <p>兩項 AD 相關標記的有利四分位各有 284/480 人（59.2%），比預期 25% 多約 <b>34.2 個百分點</b>；原著相對偏移 +136.7%（95% CI 112.8–156.6）。極端分位亦富集：Aβ42/40 &gt; P95 共 108 人，p-tau181 &lt; P3 共 124 人。兩項各 284 人並非都是同一批人。</p>
+          <p>NfL 的低四分位僅小幅富集：相對預期增加 27.5%（95% CI 4.7–50.2）；GFAP 各分位未見顯著偏離。即使認知保持良好，也不表示軸突損傷與星狀膠細胞反應訊號均遠低於一般族群。</p>
+          <h4>探索性亞組（Table 2）</h4>
+          <div class="jr-table-wrap"><table><thead><tr><th scope="col">指標</th><th scope="col">有利雙標記（n=183）</th><th scope="col">其餘（n=297）</th><th scope="col">P 值</th></tr></thead><tbody>
+            <tr><td>女性</td><td>140（77%）</td><td>185（62%）</td><td>0.0013</td></tr>
+            <tr><td>APOE ε4 帶因者*</td><td>17（12%）</td><td>63（27%）</td><td>0.0006</td></tr>
+            <tr><td>MMSE 中位數</td><td>29</td><td>29</td><td>0.4336</td></tr>
+          </tbody></table></div>
+          <p class="jr-source">* APOE 基因型共 369 人有資料，百分比依各組有效分型者；不是以全組 183／297 為分母。女性比例依 Table 2 人數；原著 Results 敘述 64% 與 Table 2 的 185/297（62%）不一致，採表格值。其他功能量表、年齡與 BMI 的組間差異未達統計顯著。</p>
+          <h3 id="cooper-72044-appraisal">⑤ 作者的解釋與獨立評讀：證據在哪裡停下來？</h3>
+          <h4>研究貢獻</h4>
+          <p>作者提出有些超高齡認知健康者，其 AD 相關血液標記分布和一般老化預期不同。並非所有神經退化過程都同步減少，提示 AD 特異病理及一般老化可能是不同層次。這項研究的創新是運用年齡百分位，而非直接套用單一血液切點。</p>
+          <h4>四個最可能影響結論的偏差</h4>
+          <ol>
+            <li><b>選擇與存活偏差：</b>研究對象刻意排除常見共病，對照是一般人口，且能活到高齡本身受到健康程度與死亡競爭風險影響。這樣的比較不能拆開「較健康的身體」與「較少的腦病理」。</li>
+            <li><b>外推與測量：</b>80 歲後沒有真實常模；若真實曲線因存活選擇變平或因疾病負荷變陡，偏移大小都可能改變。兩世代採樣相距約十年，儲存時間及試劑批次差異可能影響極端百分位。原著 CI 不代表已涵蓋所有外推模型不確定性。</li>
+            <li><b>性別、遺傳與腎功能：</b>伴隨發表的常模研究 <a href="https://doi.org/10.1002/alz.72043" target="_blank" rel="noopener noreferrer">e72043</a> 報告性別差異，亦評估 BMI 與腎功能。原研究未以含上述因素的同齡多變項設計確認獨立效應，不能將女性或非 APOE ε4 帶因直接視為因果機制。</li>
+            <li><b>缺乏病理與認知軌跡：</b>分位點是相對位置，不是經 PET/CSF 驗證的陽陰性切點；MMSE 接近滿分造成天花板效應，且缺乏縱向變化與新發失智終點。其餘 62% 並不等於已證實有 AD 病理或具認知韌性。</li>
           </ol>
+          <h3 id="cooper-72044-clinical">⑥ 臨床與研究轉譯</h3>
+          <p>臨床最有價值的提醒，是先分開「有無 AD 病理」與「認知表現」兩件事，再判讀同齡參照、腎功能及共病。不能依本研究的 P25/P75 當作台灣高齡者的診斷、抗類澱粉治療或追蹤門檻。它未評估診斷敏感度、特異度、治療反應或失智預防效果。</p>
+          <p><strong>下一步研究設計：</strong>真正測量 ≥80 歲且同平台的參照組，納入不同共病與腎功能層級；用 amyloid PET／CSF 確認類澱粉，必要時加 tau PET 或其他標記；使用較敏感認知測驗並追蹤認知斜率、發病及死亡。如此才能區分病理累積速度、認知代償與存活選擇。</p>
+          <h3 id="cooper-72044-questions">⑦ 晨會三問：不只提問，也提供討論方向</h3>
+          <div class="jr-qa"><h4>Q1｜59.2% 對 25% 的偏移，是否等於失智風險降低 34.2%？</h4><p><strong>討論方向：</strong>否。兩數值是落於標記分位區間的比例；差為 34.2 個百分點，相對預期增加 136.7%。它們不是發病率、風險差或保護效應。若要回答失智風險，需縱向追蹤、明確判定事件與適當競爭風險分析。</p></div>
+          <div class="jr-qa"><h4>Q2｜如果將剩餘 297 人（62%）全部稱為「韌性」，哪項證據缺了？</h4><p><strong>討論方向：</strong>至少要同時證明病理存在與認知相對保留。未符合雙標記門檻可能是一項指標較普通，而非病理陽性。應以分層的 PET／CSF 結果、較靈敏認知量表及後續變化重新分類。</p></div>
+          <div class="jr-qa"><h4>Q3｜同齡對照、腎功能與性別校正後若差異縮小，會推翻作者結論嗎？</h4><p><strong>討論方向：</strong>未必，但會削弱「AD 病理抗性」這項機制解釋。應比較不同參照模型、檢驗批次及採樣世代的敏感度，並考慮性別×APOE、腎功能與 AD 標記是否交互作用；再和獨立病理指標對照。方向與效應大小需分開判斷。</p></div>
+          <h3 id="cooper-72044-summary">⑧ 一分鐘研究速查與延伸閱讀</h3>
+          <div class="jr-table-wrap"><table><tbody>
+            <tr><th scope="row">研究類型</th><td>480 名高度篩選 ≥80 歲長者；庫存樣本橫斷面分析</td></tr>
+            <tr><th scope="row">比較基準</th><td>2,500 名 3–79 歲加拿大參照樣本；80–105 歲外推</td></tr>
+            <tr><th scope="row">最重要結果</th><td>AD 特異相關標記往較有利方向偏移；183 人符合有利雙標記門檻</td></tr>
+            <tr><th scope="row">最重要限制</th><td>沒有實測同齡常模、直接病理確認、縱向認知終點</td></tr>
+            <tr><th scope="row">臨床改變</th><td>改善對老化標記的理解；尚不足以改變診斷切點或治療決策</td></tr>
+          </tbody></table></div>
+          <p><b>完整文獻：</b>Cooper JG, Ghodsi M, Ahmed N, Huang J, Allen C, Leach S, Holmes DT, Stukas S, Brooks-Wilson A, Wellington CL. <i>Cognitively healthy seniors display resistant Alzheimer's disease plasma biomarker profiles.</i> Alzheimers Dement. 2026;22(12):e72044. <a href="https://doi.org/10.1002/alz.72044" target="_blank" rel="noopener noreferrer">DOI 10.1002/alz.72044</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/43133761/" target="_blank" rel="noopener noreferrer">PMID 43133761</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13834509/" target="_blank" rel="noopener noreferrer">全文</a>。</p>
+          <p><b>延伸原著：</b>Cooper JG, Huang J, Allen C, et al. <i>Age-specific reference curves for plasma biomarkers of neurodegeneration.</i> Alzheimers Dement. 2026;22(12):e72043. <a href="https://doi.org/10.1002/alz.72043" target="_blank" rel="noopener noreferrer">DOI 10.1002/alz.72043</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13834510/" target="_blank" rel="noopener noreferrer">常模研究全文</a>。理解年齡曲線及性別、BMI、腎功能等影響；不能直接移用至未測量的超高齡族群或不同分析平台。</p>
+          <div class="jr-note"><p><strong>帶走一句話：</strong>認知健康的高齡者可能具有較低的 AD 病理負荷，但「血液標記較好」與「確定量到較少腦病理」仍是不同層次的證據。</p></div>
         </div>
       </details>
     </article>
@@ -121,20 +324,22 @@
         <h2>CNS 自體抗體致病機制：七步串聯與精準標靶治療</h2>
         <p class="cite">Montini F et al. <em>Brain</em> 2026;149(9):2974–2993</p>
       </div>
+      <div class="jr-intro"><p><strong>臨床核心問題：</strong>為何六種中樞神經自體抗體疾病都有抗體，卻不能使用同一種治療邏輯？先辨認致病途徑與末端傷害機制，才能判斷精準靶向治療的合理性及證據界線。</p></div>
       <div class="actions">
         <a class="btn" href="./2026-brain-awag158/">開啟 3D 互動解說</a>
         <a class="btn ghost" href="https://youtu.be/pvRdwC_5Ew8" target="_blank" rel="noopener noreferrer">觀看 YouTube 解說</a>
         <a class="btn ghost" href="https://doi.org/10.1093/brain/awag158" target="_blank" rel="noopener noreferrer">DOI 原文</a>
       </div>
       <details class="digest">
-        <summary>展開文獻導讀與晨會提問</summary>
-        <div class="digest-body">
+        <summary>展開文獻導讀與討論提問</summary>
+        <div class="digest-body" data-editorial-format="deep-reading-v1">
+          <nav class="jr-toc" aria-label="Montini 文獻導讀目錄"><a href="#montini-awag158-citation">1 書目</a><a href="#montini-awag158-question">2 研究問題</a><a href="#montini-awag158-method">3 設計</a><a href="#montini-awag158-findings">4 主要發現</a><a href="#montini-awag158-clinical">5 臨床意義</a><a href="#montini-awag158-limitations">6 限制</a><a href="#montini-awag158-questions">7 晨會提問</a><a href="#montini-awag158-missing">8 資訊不足</a></nav>
           <p>整理自 2026-12-08 導讀，依論文主文與圖表撰寫。「評讀」標示解讀與推論。</p>
-<h3>① 完整題名與書目</h3><p>Montini F, Wing E, Herman M, Pittock SJ, Lopez Chiriboga S, Flanagan EP, Irani SR. <i>The cascade to pathogenicity in autoantibody-mediated CNS diseases.</i> Brain. 2026;149:2974–2993. Advance access May 4, 2026. DOI：<a href="https://doi.org/10.1093/brain/awag158" target="_blank" rel="noopener noreferrer">10.1093/brain/awag158</a>。</p>
+<h3 id="montini-awag158-citation">① 完整題名與書目</h3><p>Montini F, Wing E, Herman M, Pittock SJ, Lopez Chiriboga S, Flanagan EP, Irani SR. <i>The cascade to pathogenicity in autoantibody-mediated CNS diseases.</i> Brain. 2026;149:2974–2993. Advance access May 4, 2026. DOI：<a href="https://doi.org/10.1093/brain/awag158" target="_blank" rel="noopener noreferrer">10.1093/brain/awag158</a>。</p>
 <p><b>核心：</b>六種神經／膠細胞表面抗原疾病不能只以「抗體陽性」或同一免疫療法概括；遺傳、誘因、耐受失敗、細胞進入CNS與末端傷害機轉各不相同，治療應定位於真正驅動疾病的環節。</p>
-<h3>② 問題與核心假說</h3><p>作者提出「致病級聯」：遺傳易感性→感染／腫瘤／免疫檢查點抑制劑等誘發→中央與周邊免疫耐受失敗→自體反應性T/B細胞及抗體分泌細胞產生→進入／停留於CNS→抗體接觸抗原造成神經膠細胞功能障礙→復發、慢性後遺症。Fig.1–3串接時間、解剖與分子層次。</p><p>不是介入PICO。概念性P：LGI1、NMDAR、CASPR2、IgLON5、AQP4、MOG相關疾病；I/E：特定免疫途徑與抗體效應；C：六疾病間、IgG1與IgG4、不同細胞／抗原表位；O：疾病形成、臨床表型、復發與潛在治療靶點。各箭頭並非皆已在人體證明。</p>
-<h3>③ 研究設計與方法</h3><p>機制導向敘述性綜述，整合臨床流行病學、HLA與B/T細胞研究、病理、病人衍生單株抗體、細胞培養、被動轉移／主動免疫動物模型及治療經驗。無作者新收案隊列、無統一納入排除、無單一樣本數、對照、追蹤或預設主要／次要終點；無統合分析、共同統計模型或GRADE。未提供可重現系統性搜尋式、篩選流程與逐篇偏差評估。Table1為六疾病特徵／機制比較，非量化療效統合表。</p>
-<h3>④ 主要發現：按證據層次區分</h3>
+<h3 id="montini-awag158-question">② 問題與核心假說</h3><p>作者提出「致病級聯」：遺傳易感性→感染／腫瘤／免疫檢查點抑制劑等誘發→中央與周邊免疫耐受失敗→自體反應性T/B細胞及抗體分泌細胞產生→進入／停留於CNS→抗體接觸抗原造成神經膠細胞功能障礙→復發、慢性後遺症。Fig.1–3串接時間、解剖與分子層次。</p><p>不是介入PICO。概念性P：LGI1、NMDAR、CASPR2、IgLON5、AQP4、MOG相關疾病；I/E：特定免疫途徑與抗體效應；C：六疾病間、IgG1與IgG4、不同細胞／抗原表位；O：疾病形成、臨床表型、復發與潛在治療靶點。各箭頭並非皆已在人體證明。</p>
+<h3 id="montini-awag158-method">③ 研究設計與方法</h3><p>機制導向敘述性綜述，整合臨床流行病學、HLA與B/T細胞研究、病理、病人衍生單株抗體、細胞培養、被動轉移／主動免疫動物模型及治療經驗。無作者新收案隊列、無統一納入排除、無單一樣本數、對照、追蹤或預設主要／次要終點；無統合分析、共同統計模型或GRADE。未提供可重現系統性搜尋式、篩選流程與逐篇偏差評估。Table1為六疾病特徵／機制比較，非量化療效統合表。</p>
+<h3 id="montini-awag158-findings">④ 主要發現：按證據層次區分</h3>
 <p><b>A. 易感性與觸發（2975–2980；Fig.1、Table1）</b>LGI1的HLA-DRB1*07:01、CASPR2的DRB1*11:01、IgLON5的DQB1*05:01，在各疾病約75–90%病人出現，但對照族群亦約10–25%攜帶；【評讀】這不是發病率或診斷特異性，也不足以用HLA單獨診斷。HSV腦炎後可出現NMDAR相關自體免疫，腫瘤提供異位抗原／生發中心，免疫檢查點抑制可破壞耐受；每種疾病觸發證據強弱不同，許多個案仍無已知誘因。</p>
 <p><b>B. 免疫耐受與CNS進入（2980–2983；Fig.2）</b>CD4 T細胞協助、生發中心、類別轉換及體細胞高突變共同塑造自體反應性B細胞；不能假定只有血中抗體被動漏入腦。文中引述CSF抗原反應性B細胞／ASC富集現象：AQP4/LGI1/CASPR2研究約50–80%、NMDAR約10%，是特定研究的細胞比例／富集描述，非疾病敏感度。局部可溶抗原維持細胞的假說仍未證實；多數疾病是否形成長期CNS淋巴組織亦未定論。</p>
 <table><tr><th>疾病</th><th>主要末端機制（2983–2985；Fig.3）</th><th>治療含意／界線</th></tr>
@@ -145,11 +350,12 @@
 <tr><td>CASPR2疾病</td><td>IgG4相關蛋白互作、內化、突觸興奮性；CNS/PNS位置與髓鞘屏蔽影響可接近性</td><td>周邊神經過度興奮機制不必然解釋所有腦炎症狀</td></tr>
 <tr><td>IgLON5疾病</td><td>IgG1減少表面cluster／神經絲異常；IgG4互作阻斷待釐清；抗體暴露模型可誘發tau相關變化</td><td>提供免疫→退化方向性線索，但不能等同證明晚期tau病變可完全逆轉</td></tr></table>
 <p>【量化來源界線】NMDAR病人單株抗體可於培養約30分鐘改變受體／突觸電流；IgLON5抗體45–93%為IgG4；FcRn抑制典型可降低血清IgG約70%。皆為文中引用的實驗／藥效學描述，不是本文新分析，更不是臨床反應率。本文無統一effect size、95%CI、P、ARR、NNT／NNH；不自行補造。</p>
-<p><b>C. 復發與治療（2985–2987；Fig.4）</b>AQP4+ NMOSD偏終生復發性；抗體濃度本身與臨床狀態相關有限，不能單靠滴度決定停藥。急性期steroid、IVIG、PLEX可同時處理多途徑。anti-CD20不清除多數成熟漿細胞；anti-CD19涵蓋較廣，anti-CD38／proteasome inhibitor可針對漿細胞，但代價與適用疾病不同。IL-6、FcRn、補體、CAR-T、CAAR-T、抗原特異性抗體清除、競爭結合抗體與耐受性樹突細胞分別作用於不同環節。</p><p>【證據階層】AQP4+ NMOSD的部分療法有隨機試驗／核准支持（依文章撰寫時點）；CAR-T在部分疾病為個案／早期試驗；CAAR-T、aquaporumab、NMDAR工程抗體等多為前臨床或尚待人體驗證。本信未另更新各藥2026/12上市／試驗狀態，不能當即時處方／給付指南。</p>
-<h3>⑤ 臨床意義與能否改變實務</h3><p>【評讀】最能改變的是機制思考與轉介決策，不是新增通用用藥：辨認可治療的表面抗體疾病，結合相符表型、血清／CSF與腫瘤／感染線索；治療無效時考慮是持續ASC／漿細胞、局部CNS免疫、末端功能障礙還是不可逆損傷，而非僅依抗體滴度加強免疫抑制。對LGI1／IgLON5等不能用「皆IgG4」簡化，混合亞型與表位可能改變傷害。實驗性療法需專科／試驗架構，不能由機制合理直接推成療效已證。</p>
-<h3>⑥ 限制、偏差與外推性</h3><ul><li>敘述性選文，無系統檢索與確定性分級；新穎機制／作者研究可能被較重視。</li><li>六疾病證據成熟度不同，不能等量齊觀；機制圖是工作模型而非已驗證共同時間序列。</li><li>被動轉移常把抗體直接送入CSF，跳過耐受失敗與血腦進入；證明某條件下足以致病，不等同解釋自然疾病所有步驟。</li><li>人鼠抗原差異、細胞系抗原密度、補體來源與抗體濃度限制外推；IgG亞型混合使單一機制分類過簡。</li><li>人體CSF多橫斷／治療後採樣，難確定因果時間；復發風險與免疫治療交織。</li><li>缺乏跨疾病定量比較、頭對頭策略與治療分層驗證；長期認知／生活品質／神經退化逆轉未能由本綜述證明。</li><li>作者揭露產業合作、專利／授權等利益關係；這不直接否定內容，但新療法樂觀措辭宜對照證據階層。</li></ul>
-<h3>⑦ 晨會3個具體批判問題</h3><ol><li><b>抗體滴度低、病人仍差時，怎麼分辨持續免疫活性與不可逆傷害？</b>哪些臨床、MRI、CSF細胞／ASC、神經損傷標記可以支持升階，而非只延長免疫抑制造成感染？</li><li><b>anti-CD20無效是否真代表需要「更強」療法？</b>若病因是CD20陰性長壽命漿細胞或CNS局部ASC，CD19/CD38、FcRn、補體阻斷何者與該抗體機轉最匹配？目前哪部分是人體證據、哪部分仍是推論？</li><li><b>IgLON5的免疫→tau模型，如何證明臨床可逆窗口？</b>需以前瞻分期、tau／神經損傷指標與病人功能結果證明早期治療阻止退化，而不只是降低抗體；動物直接鞘內轉移是否高估自然病程的因果強度？</li></ol>
-<h3>必要資訊不足</h3><p>附件為綜述而非原始介入研究，無可填入的單一收案、對照、追蹤及主要次要終點；未提供共同量化療效／安全風險，無法計算NNT／NNH。被引用原始研究未逐篇取得全文，亦無個人原始資料，故不補造研究分母、CI或新療法實際效果。本信依主文與圖表說明整理，沒有把假說當成已驗證結果。</p>
+<p><b>C. 復發與治療（2985–2987；Fig.4）</b>AQP4+ NMOSD偏終生復發性；抗體濃度本身與臨床狀態相關有限，不能單靠滴度決定停藥。急性期steroid、IVIG、PLEX可同時處理多途徑。anti-CD20不清除多數成熟漿細胞；anti-CD19涵蓋較廣，anti-CD38／proteasome inhibitor可針對漿細胞，但代價與適用疾病不同。IL-6、FcRn、補體、CAR-T、CAAR-T、抗原特異性抗體清除、競爭結合抗體與耐受性樹突細胞分別作用於不同環節。</p><p>【證據階層】AQP4+ NMOSD的部分療法有隨機試驗／核准支持（依文章撰寫時點）；CAR-T在部分疾病為個案／早期試驗；CAAR-T、aquaporumab、NMDAR工程抗體等多為前臨床或尚待人體驗證。本導讀未另更新各藥2026/12上市／試驗狀態，不能當即時處方／給付指南。</p>
+<h3 id="montini-awag158-clinical">⑤ 臨床意義與能否改變實務</h3><p>【評讀】最能改變的是機制思考與轉介決策，不是新增通用用藥：辨認可治療的表面抗體疾病，結合相符表型、血清／CSF與腫瘤／感染線索；治療無效時考慮是持續ASC／漿細胞、局部CNS免疫、末端功能障礙還是不可逆損傷，而非僅依抗體滴度加強免疫抑制。對LGI1／IgLON5等不能用「皆IgG4」簡化，混合亞型與表位可能改變傷害。實驗性療法需專科／試驗架構，不能由機制合理直接推成療效已證。</p>
+<h3 id="montini-awag158-limitations">⑥ 限制、偏差與外推性</h3><ul><li>敘述性選文，無系統檢索與確定性分級；新穎機制／作者研究可能被較重視。</li><li>六疾病證據成熟度不同，不能等量齊觀；機制圖是工作模型而非已驗證共同時間序列。</li><li>被動轉移常把抗體直接送入CSF，跳過耐受失敗與血腦進入；證明某條件下足以致病，不等同解釋自然疾病所有步驟。</li><li>人鼠抗原差異、細胞系抗原密度、補體來源與抗體濃度限制外推；IgG亞型混合使單一機制分類過簡。</li><li>人體CSF多橫斷／治療後採樣，難確定因果時間；復發風險與免疫治療交織。</li><li>缺乏跨疾病定量比較、頭對頭策略與治療分層驗證；長期認知／生活品質／神經退化逆轉未能由本綜述證明。</li><li>作者揭露產業合作、專利／授權等利益關係；這不直接否定內容，但新療法樂觀措辭宜對照證據階層。</li></ul>
+<h3 id="montini-awag158-questions">⑦ 晨會3個具體批判問題</h3><ol><li><b>抗體滴度低、病人仍差時，怎麼分辨持續免疫活性與不可逆傷害？</b>哪些臨床、MRI、CSF細胞／ASC、神經損傷標記可以支持升階，而非只延長免疫抑制造成感染？</li><li><b>anti-CD20無效是否真代表需要「更強」療法？</b>若病因是CD20陰性長壽命漿細胞或CNS局部ASC，CD19/CD38、FcRn、補體阻斷何者與該抗體機轉最匹配？目前哪部分是人體證據、哪部分仍是推論？</li><li><b>IgLON5的免疫→tau模型，如何證明臨床可逆窗口？</b>需以前瞻分期、tau／神經損傷指標與病人功能結果證明早期治療阻止退化，而不只是降低抗體；動物直接鞘內轉移是否高估自然病程的因果強度？</li></ol>
+<div class="jr-qa"><h4>晨會參考討論方向</h4><p><b>第 1 題：</b>不能以滴度單獨區分活動性與殘存障礙；合併臨床演變、影像、CSF 與相關損傷指標判讀。仍有必要先找人體研究是否支持治療升階。</p><p><b>第 2 題：</b>抗體生成、漿細胞存續與末端傷害處於不同環節；應依各疾病具備的人體證據排序，而不由理論上的標靶直接推為療效等價。</p><p><b>第 3 題：</b>要以早期與晚期分層的前瞻性資料、病理／退化標記及長期功能結局，區分免疫可逆效應與持續退化。動物機制研究是合理性線索而非臨床證明。</p></div>
+<h3 id="montini-awag158-missing">必要資訊不足</h3><p>附件為綜述而非原始介入研究，無可填入的單一收案、對照、追蹤及主要次要終點；未提供共同量化療效／安全風險，無法計算NNT／NNH。被引用原始研究未逐篇取得全文，亦無個人原始資料，故不補造研究分母、CI或新療法實際效果。本導讀依主文與圖表說明整理，沒有把假說當成已驗證結果。</p>
         </div>
       </details>
     </article>
