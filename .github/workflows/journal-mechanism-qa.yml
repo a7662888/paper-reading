@@ -1,0 +1,40 @@
+name: Journal Reading mechanism QA (review only)
+on:
+  push:
+    branches: [main]
+    paths: ['journal-reading/mechanism-preview/*.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: journal-reading-mechanism-qa
+  cancel-in-progress: false
+jobs:
+  test-narrated-mechanism:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install rendering dependencies
+        run: |
+          sudo apt-get install -y ffmpeg fonts-noto-cjk
+          python -m pip install 'Pillow>=11,<14' 'google-auth>=2.35,<3' requests
+      - name: Authenticate dedicated Taiwan Mandarin TTS
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.JOURNAL_TTS_PROJECT }}
+          workload_identity_provider: ${{ vars.JOURNAL_TTS_WIF_PROVIDER }}
+          service_account: ${{ vars.JOURNAL_TTS_SERVICE_ACCOUNT }}
+      - name: Render and verify reviewed public fixture without upload
+        env:
+          JOURNAL_TTS_PROJECT: ${{ vars.JOURNAL_TTS_PROJECT }}
+        run: |
+          python scripts/journal_mechanism.py journal-reading/mechanism-preview/montini.json "$RUNNER_TEMP/review.mp4" --preview
+          ffmpeg -hide_banner -i "$RUNNER_TEMP/review.mp4" -af volumedetect -vn -f null - 2>&1 | grep -E 'mean_volume|max_volume'
+          rm "$RUNNER_TEMP/review.mp4"
+          echo "No media artifact or YouTube upload created."
