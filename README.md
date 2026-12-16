@@ -28,3 +28,7 @@
 - **一般臨床研究 → 有聲 Shorts**：用一個臨床反直覺問題、一項可靠主要結果、合理限制與平衡結論，避免聳動或不當醫療建議；沿用既有工作流，由 Google 華語語音、有聲媒體 QA 及已驗證的公開 receipt 才能填入網站按鈕。
 - **難懂機轉 → 3D/動畫長解說**：專科概念中的多階段免疫、解剖或病生理可以用原創動態示意、場景、字幕、逐場景旁白與實際播放 QA，參考網站現有 Montini CNS 抗體七階段動畫。另建專用、可驗證的 Journal Reading 機轉製片路徑，未驗證前先交付文字並明確標示影音待完成；不可將四張靜態圖卡冒稱為完整機轉動畫。只依 Journal Reading 獨立授權上傳正確頻道，絕不更動神經前沿的逐版本核准限制。
 - **首期試跑**：課程日 2026-12-15 的 Khoo anti-HMGCR IMNM（DOI `10.1093/rheumatology/keaf238`）獲使用者指示提前 12/14 執行，job 日為首次執行日 12/14，網站 `data-date` 為 12/15。Run [49297279770](https://github.com/a7662888/paper-reading/actions/runs/49297279770) 已驗證 [公開有聲 Short](https://www.youtube.com/shorts/Hc28fFTmj48)；原文和網站導讀已發布，同篇不重複入列或寄出。同樣保留 Cooper 的不公開有聲測試（4-VYCjGH8GY）以及 Montini 原影片。
+
+## 機轉動畫 QA 路徑（2026-12-16）
+
+獨立 `scripts/journal_mechanism.py` 接受已查核的公開文獻，逐段敘述、原創概念圖、依旁白長度推進場景及字幕，1920×1080 H.264/AAC；正式長片輸入要求 3–12 場景、3–8 分鐘，逐句檢查可聽語音、文字溢出、音視訊長度及完整解碼。不接受未查核、含私人識別資訊或不合規資料。`journal-reading/mechanism-preview/montini.json` 為已公開 Brain 綜論的 QA 試例，不是上傳任務。`journal-mechanism-qa.yml` 只使用既有專用 Google TTS 做雲端有聲試跑，不建立可公開下載的媒體 artifact、不上傳 YouTube、不改首頁。現階段為概念流程動畫驗證；完整 3D 或實際數據圖表（軸、分母、CI、時間尺度）需獨立模板與來源查核，不將流程卡充作數據圖。通過真實雲端驗收及發布分流／去重測試後才可啟用新論文的自動長片發布；既有 Shorts 流程不變。
