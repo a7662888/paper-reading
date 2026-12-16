@@ -93,7 +93,11 @@ def render(job, dest, synth, *, preview=False):
             if n<count-1:
                 px=x+bw+gap//2;dr.polygon([(px-8,cy-12),(px+9,cy),(px-8,cy+12)],fill=PALETTE[n] if n<active else '#416071')
         dr.rounded_rectangle((120,774,1800,881),radius=20,fill='#04141e')
-        paint_text(dr,(150,780),cue['text'],48,'#ffffff',1610,878)
+        for size in (48,42,36,32):
+            cap=wrap(cue['text'],dr,font[size],1610)
+            if dr.multiline_textbbox((150,780),cap,font=font[size],spacing=7)[3]<=878:
+                dr.multiline_text((150,780),cap,font=font[size],fill='#ffffff',spacing=7);break
+        else: raise ValueError('Caption overflows')
         paint_text(dr,(120,905),job['citation']+'  |  DOI: '+job['doi'],24,'#b5cbd5',1640,946)
         paint_text(dr,(120,944),scene['source_locator']+'  ·  '+job['limitation'],24,'#a6c4d3',1640,990)
         dr.rounded_rectangle((120,1018,1800,1030),radius=5,fill='#274c60')
