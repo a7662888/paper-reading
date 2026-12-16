@@ -31,4 +31,4 @@
 
 ## 機轉動畫 QA 路徑（2026-12-16）
 
-獨立 `scripts/journal_mechanism.py` 接受已查核的公開文獻，逐段敘述、原創概念圖、依旁白長度推進場景及字幕，1920×1080 H.264/AAC；正式長片輸入要求 3–12 場景、3–8 分鐘，逐句檢查可聽語音、文字溢出、音視訊長度及完整解碼。不接受未查核、含私人識別資訊或不合規資料。`journal-reading/mechanism-preview/montini.json` 為已公開 Brain 綜論的 QA 試例，不是上傳任務。`journal-mechanism-qa.yml` 只使用既有專用 Google TTS 做雲端有聲試跑，不建立可公開下載的媒體 artifact、不上傳 YouTube、不改首頁。現階段為概念流程動畫驗證；完整 3D 或實際數據圖表（軸、分母、CI、時間尺度）需獨立模板與來源查核，不將流程卡充作數據圖。通過真實雲端驗收及發布分流／去重測試後才可啟用新論文的自動長片發布；既有 Shorts 流程不變。
+獨立 `scripts/journal_mechanism.py` 接受已查核的公開文獻，逐段敘述、原創概念圖、依旁白長度推進場景及字幕，1920×1080 H.264/AAC；正式長片輸入要求 3–12 場景、3–8 分鐘，逐句檢查可聽語音、文字溢出、音視訊長度及完整解碼。不接受未查核、含私人識別資訊或不合規資料。`journal-reading/mechanism-preview/montini.json` 為已公開 Brain 綜論的 QA 試例，不是上傳任務。`journal-shorts.yml` 的 `mechanism-review-only` 分支（`mechanism_qa=true` 或明確的 QA 測試提交）只使用既有專用 Google TTS 做雲端有聲試跑；獨立 QA workflow 因既有 WIF 信任條件不符已停用，不修改任何 Google 權限，不建立可公開下載的媒體 artifact、不上傳 YouTube、不改首頁。現階段為概念流程動畫驗證；完整 3D 或實際數據圖表（軸、分母、CI、時間尺度）需獨立模板與來源查核，不將流程卡充作數據圖。通過真實雲端驗收及發布分流／去重測試後才可啟用新論文的自動長片發布；既有 Shorts 流程不變。
