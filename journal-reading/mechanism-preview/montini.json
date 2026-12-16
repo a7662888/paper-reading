@@ -1,0 +1,61 @@
+{
+  "doi": "10.1093/brain/awag158",
+  "title": "自體免疫腦炎：免疫耐受如何失守？",
+  "citation": "Montini et al. Brain 2026;149:2974–2993（綜論）",
+  "editorial_check": "source-reviewed",
+  "limitation": "概念示意，不代表所有患者皆循同一路徑",
+  "scenes": [
+    {
+      "title": "B 細胞的免疫耐受與抗體生成",
+      "source_locator": "原著 Fig. 2；自製動態示意",
+      "steps": [
+        {
+          "label": "骨髓與血液",
+          "detail": "中樞免疫耐受檢查點",
+          "symbol": "cell"
+        },
+        {
+          "label": "淋巴結",
+          "detail": "T–B 訊號與周邊檢查點",
+          "symbol": "signal"
+        },
+        {
+          "label": "B 細胞分化",
+          "detail": "SHM／CSR、記憶 B 細胞",
+          "symbol": "cell"
+        },
+        {
+          "label": "腦脊髓液",
+          "detail": "抗體分泌細胞與自體抗體",
+          "symbol": "antibody"
+        }
+      ],
+      "cues": [
+        {
+          "step": 0,
+          "text": "骨髓裡的Ｂ細胞，首先通過中樞免疫耐受的篩選，接著進入血液。"
+        },
+        {
+          "step": 1,
+          "text": "在淋巴結，新的周邊檢查點會限制自體反應細胞。"
+        },
+        {
+          "step": 1,
+          "text": "如果耐受失守，樹突細胞以及輔助型Ｔ細胞，可能提供促進活化的訊號。"
+        },
+        {
+          "step": 2,
+          "text": "Ｂ細胞再經過體細胞超突變及抗體類別轉換，部分分化為記憶細胞及抗體分泌細胞。"
+        },
+        {
+          "step": 3,
+          "text": "這些細胞可能進入中樞，在腦脊髓液附近產生自體抗體。"
+        },
+        {
+          "step": 3,
+          "text": "這是綜論提出的機轉模型，各種自體抗體疾病的路徑並非完全相同。"
+        }
+      ]
+    }
+  ]
+}
