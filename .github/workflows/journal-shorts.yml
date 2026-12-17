@@ -2,7 +2,7 @@ name: Journal Reading Shorts
 on:
   push:
     branches: [main]
-    paths: ['journal-reading/jobs/*.json', 'journal-reading/mechanism-preview/montini.json']
+    paths: ['journal-reading/jobs/*.json', 'journal-reading/mechanism-preview/montini.json', 'journal-reading/mechanism-preview/khoo.json']
   schedule:
     - cron: '45 21 * * 1' # Tuesday 05:45 Asia/Taipei
     - cron: '8,19 22 * * 1' # Check delayed processing Tuesday 06:08 and 06:19
@@ -68,7 +68,7 @@ jobs:
   mechanism-review-only:
     if: github.ref == 'refs/heads/main' && (inputs.mechanism_qa == true || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[JR-MECHANISM-QA]')))
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: read
       id-token: write
@@ -93,7 +93,11 @@ jobs:
         env:
           JOURNAL_TTS_PROJECT: ${{ vars.JOURNAL_TTS_PROJECT }}
         run: |
-          python scripts/journal_mechanism.py journal-reading/mechanism-preview/montini.json "$RUNNER_TEMP/review.mp4" --preview
+          if [ -f journal-reading/mechanism-preview/khoo.json ]; then
+            python scripts/journal_mechanism.py journal-reading/mechanism-preview/khoo.json "$RUNNER_TEMP/review.mp4" --full-review
+          else
+            python scripts/journal_mechanism.py journal-reading/mechanism-preview/montini.json "$RUNNER_TEMP/review.mp4" --preview
+          fi
           ffmpeg -hide_banner -i "$RUNNER_TEMP/review.mp4" -af volumedetect -vn -f null - 2>&1 | grep -E 'mean_volume|max_volume'
           rm "$RUNNER_TEMP/review.mp4"
           echo "No media artifact or YouTube upload created."
