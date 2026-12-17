@@ -2,7 +2,7 @@ name: Journal Reading Shorts
 on:
   push:
     branches: [main]
-    paths: ['journal-reading/jobs/*.json', 'journal-reading/mechanism-preview/montini.json', 'journal-reading/mechanism-preview/khoo.json']
+    paths: ['journal-reading/jobs/*.json', 'journal-reading/long-jobs/*.json', 'journal-reading/mechanism-preview/montini.json', 'journal-reading/mechanism-preview/khoo.json']
   schedule:
     - cron: '45 21 * * 1' # Tuesday 05:45 Asia/Taipei
     - cron: '8,19 22 * * 1' # Check delayed processing Tuesday 06:08 and 06:19
@@ -26,7 +26,7 @@ jobs:
   render-review-publish:
     if: github.ref == 'refs/heads/main' && !(inputs.mechanism_qa == true || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[JR-MECHANISM-QA]')))
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,6 +53,7 @@ jobs:
         env:
           JOURNAL_TTS_PROJECT: ${{ vars.JOURNAL_TTS_PROJECT }}
           JOURNAL_YOUTUBE_AUTOPUBLISH: ${{ vars.JOURNAL_YOUTUBE_AUTOPUBLISH }}
+          JOURNAL_LONG_ENABLED: 'true' # verified via isolated full-length and mock publication QA
           JOURNAL_YOUTUBE_CLIENT_ID: ${{ secrets.JOURNAL_YOUTUBE_CLIENT_ID }}
           JOURNAL_YOUTUBE_CLIENT_SECRET: ${{ secrets.JOURNAL_YOUTUBE_CLIENT_SECRET }}
           JOURNAL_YOUTUBE_REFRESH_TOKEN: ${{ secrets.JOURNAL_YOUTUBE_REFRESH_TOKEN }}
@@ -63,6 +64,9 @@ jobs:
             python scripts/journal_publish.py preflight
           else
             python scripts/journal_publish.py publish
+            if compgen -G 'journal-reading/long-jobs/*.json' > /dev/null; then
+              python scripts/journal_long.py
+            fi
           fi
 
   mechanism-review-only:
