@@ -185,7 +185,7 @@ def render(job, dest, synth, *, preview=False, review=False):
         if not ((25<=total<=75) if preview else (180<=total<=480)): raise ValueError('runtime outside educational target')
         elapsed=0
         for n,(i,s,c,wav,frames,secs) in enumerate(timestamps):
-            raw=td/f'{n}.mp4';proc=subprocess.Popen(['ffmpeg','-nostdin','-v','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size',f'{W}x{H}','-framerate',str(FPS),'-i','-','-i',str(wav),'-map','0:v:0','-map','1:a:0','-af','apad,aresample=48000','-t',str(secs),'-r','24','-c:v','libx264','-threads','2','-preset','veryfast','-crf','21','-pix_fmt','yuv420p','-c:a','aac','-ac','1','-ar','48000',str(raw)],stdin=subprocess.PIPE)
+            raw=td/f'{n}.mp4';proc=subprocess.Popen(['ffmpeg','-nostdin','-v','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size',f'{W}x{H}','-framerate',str(FPS),'-i','-','-i',str(wav),'-map','0:v:0','-map','1:a:0','-af','volume=-2dB,apad,aresample=48000','-t',str(secs),'-r','24','-c:v','libx264','-threads','2','-preset','veryfast','-crf','21','-pix_fmt','yuv420p','-c:a','aac','-ac','1','-ar','48000',str(raw)],stdin=subprocess.PIPE)
             try:
                 for k in range(frames):
                     im=frame(s,i,c,k/FPS,(elapsed+k/FPS)/total)
@@ -197,11 +197,15 @@ def render(job, dest, synth, *, preview=False, review=False):
         manifest=td/'concat.txt';manifest.write_text(''.join(f"file '{p.name}'\n" for p in segments))
         ff('-f','concat','-safe','1','-i',manifest,'-c','copy','-movflags','+faststart',dest)
     media=ffprobe(dest);video=[s for s in media['streams'] if s['codec_type']=='video'];audio=[s for s in media['streams'] if s['codec_type']=='audio']
-    if len(video)!=1 or (video[0]['width'],video[0]['height'],video[0]['codec_name'])!=(W,H,'h264') or len(audio)!=1 or audio[0]['codec_name']!='aac': raise ValueError('format QA failed')
+    if len(video)!=1 or (video[0]['width'],video[0]['height'],video[0]['codec_name'])!=(W,H,'h264') or len(audio)!=1 or (audio[0]['codec_name'],audio[0]['sample_rate'],audio[0]['channels'])!=('aac','48000',1): raise ValueError('format QA failed')
     duration=float(media['format']['duration'])
     if abs(float(video[0]['duration'])-float(audio[0]['duration']))>.4 or abs(duration-total)>.5: raise ValueError('AV duration QA failed')
     subprocess.run(['ffmpeg','-nostdin','-v','error','-xerror','-i',str(dest),'-f','null','-'],check=True)
-    return {'duration':round(duration,3),'video':'1920x1080/H.264','audio':'AAC/48kHz mono','scenes':len(job['scenes']),'cues':len(flat),'decoded':True,'narrated':True,'preview':preview}
+    vol=subprocess.run(['ffmpeg','-nostdin','-hide_banner','-i',str(dest),'-vn','-af','volumedetect','-f','null','-'],check=True,capture_output=True,text=True).stderr
+    levels={label:float(value) for label,value in re.findall(r'(mean_volume|max_volume): (-?[0-9.]+) dB',vol)}
+    if not -36<=levels.get('mean_volume',-100)<=-8 or not -25<=levels.get('max_volume',0)<=-1:
+        raise ValueError('final narration level or peak headroom QA failed')
+    return {'mean_dbfs':levels['mean_volume'],'peak_dbfs':levels['max_volume'],'duration':round(duration,3),'video':'1920x1080/H.264','audio':'AAC/48kHz mono','scenes':len(job['scenes']),'cues':len(flat),'decoded':True,'narrated':True,'preview':preview}
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('job',type=Path);p.add_argument('out',type=Path);mode=p.add_mutually_exclusive_group();mode.add_argument('--preview',action='store_true');mode.add_argument('--full-review',action='store_true');a=p.parse_args()
