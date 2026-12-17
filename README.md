@@ -31,4 +31,13 @@
 
 ## 機轉動畫 QA 路徑（2026-12-16）
 
-獨立 `scripts/journal_mechanism.py` 接受已查核的公開文獻，逐段敘述、原創概念圖、依旁白長度推進場景及字幕，1920×1080 H.264/AAC；正式長片輸入要求 3–12 場景、3–8 分鐘，逐句檢查可聽語音、文字溢出、音視訊長度及完整解碼。不接受未查核、含私人識別資訊或不合規資料。`journal-reading/mechanism-preview/montini.json` 為已公開 Brain 綜論的 QA 試例，不是上傳任務。`journal-shorts.yml` 的 `mechanism-review-only` 分支（`mechanism_qa=true` 或明確的 QA 測試提交）只使用既有專用 Google TTS 做雲端有聲試跑；獨立 QA workflow 因既有 WIF 信任條件不符已停用，不修改任何 Google 權限，不建立可公開下載的媒體 artifact、不上傳 YouTube、不改首頁。現階段為概念流程動畫驗證；完整 3D 或實際數據圖表（軸、分母、CI、時間尺度）需獨立模板與來源查核，不將流程卡充作數據圖。通過真實雲端驗收及發布分流／去重測試後才可啟用新論文的自動長片發布；既有 Shorts 流程不變。
+獨立 `scripts/journal_mechanism.py` 接受已查核的公開文獻，逐段敘述、原創概念圖、依旁白長度推進場景及字幕，1920×1080 H.264/AAC；正式長片輸入要求 3–12 場景、3–8 分鐘，逐句檢查可聽語音、文字溢出、音視訊長度及完整解碼。不接受未查核、含私人識別資訊或不合規資料。`journal-reading/mechanism-preview/montini.json` 為已公開 Brain 綜論的 QA 試例，不是上傳任務。`journal-shorts.yml` 的 `mechanism-review-only` 分支（`mechanism_qa=true` 或明確的 QA 測試提交）只使用既有專用 Google TTS 做雲端有聲試跑；獨立 QA workflow 因既有 WIF 信任條件不符已停用，不修改任何 Google 權限，不建立可公開下載的媒體 artifact、不上傳 YouTube、不改首頁。首日為概念流程動畫原型；後續長片與圖表驗收見下節。既有 Shorts 流程不變。
+
+## 長片分流與數據圖表（2026-12-17）
+
+- 一般臨床研究照常走 `journal-reading/jobs/`。機轉或重要數據圖表確有教學價值時，選擇單一長片路徑：先有當期 `article[data-doi]` 且沒有影片，再提交 `journal-reading/long-jobs/<小寫 DOI SHA256 前 20 字元>.json`。不要同篇同時排 Shorts；既有作品絕不重傳。每篇只使用已刊登、公開可查核的證據，不接受信件或私有病例。
+- 正式長片 JSON：`doi,date,title,citation,editorial_check,scenes,limitation`。日期按台灣時間並在最近七天內；`editorial_check: source-reviewed` 表示已逐一核對題名、DOI、來源位置、所有數字及限制。每篇 3–12 場、有聲 3–8 分鐘；可混合原創流程（`steps`）與定量圖（`chart`）；每場必填 `title,source_locator,cues`，逐句 cue 以零起算的 `step` 依序指向圖上的節點或列。
+- 定量資料：`chart: {kind,axis,rows}`。比例用 `{label,n,N}`，畫 0–100% 與依計數重算、標註方法的 Wilson 95% CI；效應比用 `{label,estimate,low,high}`，用原文點估計和 95% CI，標清 HR/RR/OR、比較組、對數軸及無效線。絕不從摘要或圖形猜測生存座標；未有合法可驗證的原始時間點時，改解說原文已報告的效應量，或只提供文字。這是動態 2D 模板，非通用 3D 或存活曲線繪製器。
+- `mechanism-preview/` 是 QA 專用，不是發布佇列。同一 DOI 共用同一路徑的持久收據與上傳保留。正式長片無 `#Shorts`，含來源 DOI、限制與合成語音揭露。只在指定頻道驗證已完成的 `kind: long, status: verified, visibility: public, narrated: true` 收據後，回填原 DOI 卡的「觀看 YouTube 解說」；待處理或不確定則不連結、不重傳。文字與信件仍按時完成。神經前沿流程不受影響。
+
+- 驗收 [Run 50000968286](https://github.com/a7662888/paper-reading/actions/runs/50000968286)：以 Khoo 已刊登論文測試 333.52 秒、5 場、30 段台灣華語及繁中字幕，1080p H.264/AAC，完成音畫時長、字幕版面、音量與完整解碼檢查；平均 −20.8、峰值 −1.7 dBFS。測試未上傳 YouTube，無公開媒體 artifact；正式發布 API 僅透過模擬測試，第一篇新文章仍須驗證真實收據後才能連結。
