@@ -2,34 +2,96 @@
 Production input is solely source-reviewed published scholarship. Preview uses
 an explicitly supplied local voice function, not the production CLI.
 """
+import datetime as dt
 import argparse, json, math, re, subprocess, tempfile, wave
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
-from journal_short import DOI, key, safe, wrap, google_tts
+from journal_short import TZ, DOI, key, safe, wrap, google_tts
 W,H,FPS=1920,1080,12
 PALETTE=('#9beee0','#7cc9ff','#ffcf8a','#e0b9ff')
 BG='#061927'
 
-def checked(job, *, preview=False):
-    if set(job)!= {'doi','title','citation','editorial_check','scenes','limitation'}: raise ValueError('unexpected fields')
+
+def chart_rows(chart):
+    if set(chart) != {'kind','axis','rows'}: raise ValueError('chart shape')
+    kind=chart['kind'];safe(chart['axis'],3,35)
+    rows=chart['rows']
+    if kind not in {'proportion','ratio'} or not isinstance(rows,list) or not 1<=len(rows)<=4:
+        raise ValueError('chart type or size')
+    points=[]
+    for r in rows:
+        safe(r['label'],2,20)
+        if kind=='proportion':
+            if set(r)!={'label','n','N'} or type(r['n']) is not int or type(r['N']) is not int or not 0<=r['n']<=r['N'] or not r['N']:
+                raise ValueError('invalid numerator or denominator')
+            n,N=r['n'],r['N']; p=n/N; z=1.95996398454; z2=z*z
+            m=(p+z2/(2*N))/(1+z2/N)
+            d=z*math.sqrt(p*(1-p)/N+z2/(4*N*N))/(1+z2/N)
+            points.append((r['label'],p,max(0,m-d),min(1,m+d),f'{n}/{N}  |  {p:.1%}  [{max(0,m-d):.1%}, {min(1,m+d):.1%}]'))
+        else:
+            if set(r)!={'label','estimate','low','high'}: raise ValueError('effect row shape')
+            e,l,h=(r[k] for k in ('estimate','low','high'))
+            if any(type(a) not in {int,float} or not math.isfinite(a) for a in (e,l,h)) or not .01<=l<=e<=h<=100:
+                raise ValueError('invalid reported effect or 95% CI')
+            points.append((r['label'],e,l,h,f'{e}  [{l}, {h}]'))
+    return points
+
+def draw_chart(dr,chart,active,phase,fonts):
+    rows=chart_rows(chart);prop=chart['kind']=='proportion'
+    x0,x1=625,1740
+    if prop:
+        ticks=[0,.25,.5,.75,1]; x=lambda v:x0+(x1-x0)*v
+    else:
+        lo=min(-1,math.floor(math.log2(min(r[2] for r in rows))));hi=max(1,math.ceil(math.log2(max(r[3] for r in rows))))
+        ticks=[2**j for j in range(lo,hi+1)];x=lambda v:x0+(x1-x0)*(math.log2(v)-lo)/(hi-lo)
+    for value in ticks:
+        xx=x(value)
+        dr.line((xx,400,xx,676),fill='#6a95aa' if value==1 and not prop else '#29495b',width=2)
+        dr.text((xx,686),f'{value:.0%}' if prop else f'{value:g}',font=fonts[24],fill='#c9e2ec',anchor='mt')
+    dr.text((x0,730),chart['axis']+('  |  95% Wilson CI（依原始計數重算）' if prop else '  |  對數刻度；原文 95% CI'),font=fonts[24],fill='#c9e2ec')
+    for i,(label,p,l,h,detail) in enumerate(rows):
+        y=427+i*64; color=PALETTE[i] if i<=active else '#7f9eab'
+        dr.text((126,y),label,font=fonts[28],fill=color,anchor='lm')
+        dr.text((126,y+29),detail,font=fonts[24],fill='#e2eef4',anchor='lm')
+        if prop: dr.rounded_rectangle((x0,y-7,max(x0+1,x(p)),y+7),radius=5,fill=color)
+        dr.line((x(l),y,x(h),y),width=4,fill='#f6fbff')
+        for v in (l,h):dr.line((x(v),y-7,x(v),y+7),width=3,fill='#f6fbff')
+        xp=x(p);dr.ellipse((xp-7,y-7,xp+7,y+7),fill=color,outline='#ffffff',width=2)
+        if i==active:
+            rad=11+int(4*(1+math.sin(phase*math.tau)))
+            dr.ellipse((xp-rad,y-rad,xp+rad,y+rad),outline=color,width=2)
+
+def checked(job, *, preview=False, review=False):
+    fields={'doi','title','citation','editorial_check','scenes','limitation'}
+    if not preview and not review:
+        fields.add('date')
+        date=job.get('date')
+        if not isinstance(date,str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',date) or not 0<=(dt.datetime.now(TZ).date()-dt.date.fromisoformat(date)).days<7:
+            raise ValueError('missing, future or stale editorial date')
+    if set(job)!=fields: raise ValueError('unexpected fields')
     if not isinstance(job['doi'],str) or not DOI.fullmatch(job['doi']) or job['doi']!=job['doi'].lower(): raise ValueError('invalid DOI')
     if job['editorial_check']!='source-reviewed': raise ValueError('no source-review gate')
     safe(job['title'],5,48); safe(job['citation'],4,100);safe(job['limitation'],8,100)
     if not isinstance(job['scenes'],list) or not (1 if preview else 3)<=len(job['scenes'])<=12: raise ValueError('scene count')
     for s in job['scenes']:
-        if set(s)!= {'title','source_locator','steps','cues'}: raise ValueError('scene shape')
+        kind = 'chart' if 'chart' in s else 'steps'
+        if set(s)!= {'title','source_locator',kind,'cues'}: raise ValueError('scene shape')
         safe(s['title'],4,42);safe(s['source_locator'],4,55)
-        if not isinstance(s['steps'],list) or not 2<=len(s['steps'])<=4: raise ValueError('step count')
-        for step in s['steps']:
+        if kind=='chart':
+            count=len(chart_rows(s['chart']))
+        else:
+            count=len(s['steps'])
+            if not isinstance(s['steps'],list) or not 2<=len(s['steps'])<=4: raise ValueError('step count')
+        for step in s.get('steps',[]):
             if set(step)!= {'label','detail','symbol'}: raise ValueError('step shape')
             safe(step['label'],2,16);safe(step['detail'],3,32)
             if step['symbol'] not in {'cell','barrier','antibody','signal','receptor','tissue'}: raise ValueError('unsupported icon')
         if not isinstance(s['cues'],list) or not 2<=len(s['cues'])<=40: raise ValueError('cue count')
         seq=[]
         for c in s['cues']:
-            if set(c)!= {'text','step'} or type(c['step']) is not int or not 0<=c['step']<len(s['steps']): raise ValueError('cue shape')
+            if set(c)!= {'text','step'} or type(c['step']) is not int or not 0<=c['step']<count: raise ValueError('cue shape')
             safe(c['text'],2,65);seq.append(c['step'])
-        if seq!=sorted(seq) or set(seq)!=set(range(len(s['steps']))): raise ValueError('each step must be covered in order')
+        if seq!=sorted(seq) or set(seq)!=set(range(count)): raise ValueError('each step must be covered in order')
     return job
 
 def ff(*args):
@@ -39,8 +101,8 @@ def ffprobe(path):
 def duration_wav(path):
     with wave.open(str(path)) as w: return w.getnframes()/w.getframerate()
 
-def render(job, dest, synth, *, preview=False):
-    checked(job,preview=preview)
+def render(job, dest, synth, *, preview=False, review=False):
+    checked(job,preview=preview,review=review)
     dest=Path(dest).resolve();dest.parent.mkdir(parents=True,exist_ok=True)
     fontfile='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
     font={n:ImageFont.truetype(fontfile,n,index=3) for n in (24,28,32,36,42,48,54,64,72)}
@@ -81,17 +143,20 @@ def render(job, dest, synth, *, preview=False):
         paint_text(dr,(120,128),job['title'],64,'#f6fbff',1660,230)
         paint_text(dr,(120,240),f'{i+1:02d}  |  '+scene['title'],48,'#b0dbee',1640,330)
         dr.line((120,334,1800,334),fill='#325466',width=2)
-        count=len(scene['steps']);gap=28;total=1680;bw=(total-(count-1)*gap)//count;left=120;cy=506
-        active=cue['step']
-        for n,step in enumerate(scene['steps']):
-            x=left+n*(bw+gap); cx=x+bw//2; col=PALETTE[n] if n<=active else '#517080'
-            dr.rounded_rectangle((x,365,x+bw,738),radius=28,fill='#174454' if n==active else '#102d3b',outline=col,width=5 if n==active else 2)
-            dr.text((x+20,382),f'{n+1:02d}',font=font[32],fill=col)
-            symbol(dr,step['symbol'],cx,cy,col,n==active,phase)
-            paint_text(dr,(x+22,591),step['label'],42,'#ffffff' if n<=active else '#8ea5af',bw-44,660)
-            paint_text(dr,(x+22,660),step['detail'],28,'#c9e2ec' if n<=active else '#7895a1',bw-44,731)
-            if n<count-1:
-                px=x+bw+gap//2;dr.polygon([(px-8,cy-12),(px+9,cy),(px-8,cy+12)],fill=PALETTE[n] if n<active else '#416071')
+        if 'chart' in scene:
+            draw_chart(dr,scene['chart'],cue['step'],phase,font)
+        else:
+            count=len(scene['steps']);gap=28;total=1680;bw=(total-(count-1)*gap)//count;left=120;cy=506
+            active=cue['step']
+            for n,step in enumerate(scene['steps']):
+                x=left+n*(bw+gap); cx=x+bw//2; col=PALETTE[n] if n<=active else '#517080'
+                dr.rounded_rectangle((x,365,x+bw,738),radius=28,fill='#174454' if n==active else '#102d3b',outline=col,width=5 if n==active else 2)
+                dr.text((x+20,382),f'{n+1:02d}',font=font[32],fill=col)
+                symbol(dr,step['symbol'],cx,cy+int(8*math.sin(phase*math.tau/2)) if n==active else cy,col,n==active,phase)
+                paint_text(dr,(x+22,591),step['label'],42,'#ffffff' if n<=active else '#8ea5af',bw-44,660)
+                paint_text(dr,(x+22,660),step['detail'],28,'#c9e2ec' if n<=active else '#7895a1',bw-44,731)
+                if n<count-1:
+                    px=x+bw+gap//2;dr.polygon([(px-8,cy-12),(px+9,cy),(px-8,cy+12)],fill=PALETTE[n] if n<active else '#416071')
         dr.rounded_rectangle((120,774,1800,881),radius=20,fill='#04141e')
         for size in (48,42,36,32):
             cap=wrap(cue['text'],dr,font[size],1610)
@@ -139,7 +204,7 @@ def render(job, dest, synth, *, preview=False):
     return {'duration':round(duration,3),'video':'1920x1080/H.264','audio':'AAC/48kHz mono','scenes':len(job['scenes']),'cues':len(flat),'decoded':True,'narrated':True,'preview':preview}
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('job',type=Path);p.add_argument('out',type=Path);p.add_argument('--preview',action='store_true');a=p.parse_args()
-    d=json.loads(a.job.read_text());checked(d,preview=a.preview)
-    if not a.preview and a.job.stem!=key(d['doi']): raise SystemExit('DOI filename mismatch')
-    print(json.dumps(render(d,a.out,google_tts(),preview=a.preview),ensure_ascii=False))
+    p=argparse.ArgumentParser();p.add_argument('job',type=Path);p.add_argument('out',type=Path);mode=p.add_mutually_exclusive_group();mode.add_argument('--preview',action='store_true');mode.add_argument('--full-review',action='store_true');a=p.parse_args()
+    d=json.loads(a.job.read_text());checked(d,preview=a.preview,review=a.full_review)
+    if not (a.preview or a.full_review) and a.job.stem!=key(d['doi']): raise SystemExit('DOI filename mismatch')
+    print(json.dumps(render(d,a.out,google_tts(),preview=a.preview,review=a.full_review),ensure_ascii=False))
