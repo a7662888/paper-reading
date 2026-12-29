@@ -31,7 +31,7 @@
   h1 { margin: 0 0 10px; font-size: clamp(26px, 4vw, 40px); line-height: 1.25; }
   .lead { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.6; max-width: 720px; }
 
-  .grid {
+  .card.latest{grid-column:1/-1;border-color:rgba(74,222,128,.55)} .card.latest h2{font-size:24px} .grid {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
     gap: 20px;
   }
@@ -131,24 +131,7 @@
 
   <main class="grid">
 
-    <article class="card">
-      <div>
-        <div class="meta">
-          <span class="tag">Lancet Neurology 2027</span>
-          <span class="tag ok">年度回顧導讀</span>
-          <span class="tag">中風 / 失智 / 動作障礙 / 癲癇</span>
-        </div>
-        <h2>2026 神經醫學年度回顧：十二篇一次讀完</h2>
-        <p>十一篇年度回顧加一篇阿茲海默症預防，整理每個主題的關鍵試驗、數字和限制，並核對原始論文摘要，列出回顧沒有寫到的數字。</p>
-        <div class="cite">2026 Round-up. <em>Lancet Neurology</em> 2027; 26(1): 6–25, 34–35</div>
-      </div>
-      <div class="actions">
-        <a class="btn" href="./2027-lancet-neurol-2026-roundup/">開啟導讀</a>
-        <a class="btn ghost" href="https://youtu.be/YTYhjuizfFY" target="_blank" rel="noopener">YouTube 影片</a>
-      </div>
-    </article>
-    <!-- journal-reading:start -->
-<article class="card" id="doi-10-1001-jamaneurol-2026-4835" data-doi="10.1001/jamaneurol.2026.4835" data-date="2026-12-29"><div><div class="meta"><span class="tag ok">Journal Reading · 2026-12-29</span><span class="tag">JAMA Neurology · 回溯性世代</span><span class="tag">主文全文查核</span></div><h2>AQP4-IgG 轉陰後，NMOSD 復發風險真的降低了嗎？</h2><p class="cite">Ohn DS, Kim SW, Shin HY, et al. JAMA Neurol. 2026 Dec 21:e264835.</p></div><div class="jr-intro"><p><strong>臨床核心問題：</strong>抗體轉陰能補充風險分層，但能否據此減藥？必須區分生物標記、檢驗閾值與治療因果效果。</p></div><div class="actions"><a class="btn ghost" href="https://doi.org/10.1001/jamaneurol.2026.4835" target="_blank" rel="noopener noreferrer">DOI 原文</a><a class="btn ghost" href="https://pubmed.ncbi.nlm.nih.gov/43222195/" target="_blank" rel="noopener noreferrer">PubMed</a><a class="btn ghost" href="https://youtu.be/Y7FQqWJJ5rc" target="_blank" rel="noopener">YouTube 影片</a></div><details class="digest"><summary>展開文獻導讀與討論提問</summary><div class="digest-body" data-editorial-format="deep-reading-v1"><div class="jr-keyfacts"><div class="jr-stat"><b>465 人</b><span>韓國 13 中心；中位追蹤 9.1 年</span></div><div class="jr-stat"><b>131/465</b><span>曾轉陰；28.2%</span></div><div class="jr-stat"><b>aHR 0.27</b><span>反覆復發；95% CI 0.17–0.43</span></div></div><p class="jr-source">原著主文與圖表層級；書目／核心摘要另經 PubMed 與期刊頁核對。原始資料、補充附錄未取得；以下分開列出實際結果與評讀。</p><nav class="jr-toc" aria-label="AQP4 文獻導讀目錄"><a href="#ohn-4835-question">1 重點</a><a href="#ohn-4835-concept">2 概念</a><a href="#ohn-4835-methods">3 方法</a><a href="#ohn-4835-results">4 結果</a><a href="#ohn-4835-critique">5 評讀</a><a href="#ohn-4835-practice">6 實務</a><a href="#ohn-4835-qa">7 晨會</a><a href="#ohn-4835-source">8 速查</a></nav><h3 id="ohn-4835-question">① 臨床問題與 30 秒重點</h3><p>一位曾確診 AQP4-IgG 陽性 NMOSD、接受維持免疫治療的病人，抗體轉陰後是否代表復發風險降低，甚至能減藥？這項韓國回溯世代提供前半句的支持，沒有回答後半句。465 人中 131 人曾轉陰，時間變動模型顯示轉陰與較低復發 hazard 相關；持續陰性者關聯最強，但仍有復發，且不少人會再轉陽。<strong>預後標記不是停藥試驗，也不是「治癒」的替代終點。</strong></p><h3 id="ohn-4835-concept">② 核心概念與英文術語</h3><p>AQP4-IgG 可驅動補體相關星狀膠細胞傷害（complement-dependent astrocytopathy）。Seroreversion 指曾陽性後出現陰性；sustained seroreversion 指其後所有追蹤檢驗均陰性；subsequent seroconversion 指轉陰後又轉陽。檢驗陰性可能是抗體降低至偵測閾值以下，不等於致病 B 細胞或免疫記憶消失。作者提出轉陰可能是整體免疫控制的下游標記；這是生物合理性，本文沒有直接測量或證實該中介機轉。（E2、E8）</p><h3 id="ohn-4835-methods">③ PECO、收案、測量與統計</h3><p><strong>P：</strong>2006/1–2025/8，韓國 13 家三級轉診醫院、符合 2015 NMOSD 標準的 AQP4-IgG 陽性病人，至少兩次、相隔 ≥6 個月檢驗且其中至少一次陽性。<strong>E/C：</strong>轉陰／持續陰性／再轉陽，對照始終陽性；不是隨機治療介入。<strong>O：</strong>主分析納入所有反覆復發；另分析參考時間後首次復發、復發率與轉陰相關因素。復發須有客觀神經檢查改變、症狀 &gt;24 小時，前有 ≥30 天穩定，並排除其他原因。（E2–E3）</p>
+    <article class="card latest" id="doi-10-1001-jamaneurol-2026-4835" data-doi="10.1001/jamaneurol.2026.4835" data-date="2026-12-29"><div><div class="meta"><span class="tag ok">Journal Reading · 2026-12-29</span><span class="tag">JAMA Neurology · 回溯性世代</span><span class="tag">主文全文查核</span></div><h2>AQP4-IgG 轉陰後，NMOSD 復發風險真的降低了嗎？</h2><p class="cite">Ohn DS, Kim SW, Shin HY, et al. JAMA Neurol. 2026 Dec 21:e264835.</p></div><div class="jr-intro"><p><strong>臨床核心問題：</strong>抗體轉陰能補充風險分層，但能否據此減藥？必須區分生物標記、檢驗閾值與治療因果效果。</p></div><div class="actions"><a class="btn ghost" href="https://doi.org/10.1001/jamaneurol.2026.4835" target="_blank" rel="noopener noreferrer">DOI 原文</a><a class="btn ghost" href="https://pubmed.ncbi.nlm.nih.gov/43222195/" target="_blank" rel="noopener noreferrer">PubMed</a><a class="btn ghost" href="https://youtu.be/Y7FQqWJJ5rc" target="_blank" rel="noopener">YouTube 影片</a></div><details class="digest"><summary>展開文獻導讀與討論提問</summary><div class="digest-body" data-editorial-format="deep-reading-v1"><div class="jr-keyfacts"><div class="jr-stat"><b>465 人</b><span>韓國 13 中心；中位追蹤 9.1 年</span></div><div class="jr-stat"><b>131/465</b><span>曾轉陰；28.2%</span></div><div class="jr-stat"><b>aHR 0.27</b><span>反覆復發；95% CI 0.17–0.43</span></div></div><p class="jr-source">原著主文與圖表層級；書目／核心摘要另經 PubMed 與期刊頁核對。原始資料、補充附錄未取得；以下分開列出實際結果與評讀。</p><nav class="jr-toc" aria-label="AQP4 文獻導讀目錄"><a href="#ohn-4835-question">1 重點</a><a href="#ohn-4835-concept">2 概念</a><a href="#ohn-4835-methods">3 方法</a><a href="#ohn-4835-results">4 結果</a><a href="#ohn-4835-critique">5 評讀</a><a href="#ohn-4835-practice">6 實務</a><a href="#ohn-4835-qa">7 晨會</a><a href="#ohn-4835-source">8 速查</a></nav><h3 id="ohn-4835-question">① 臨床問題與 30 秒重點</h3><p>一位曾確診 AQP4-IgG 陽性 NMOSD、接受維持免疫治療的病人，抗體轉陰後是否代表復發風險降低，甚至能減藥？這項韓國回溯世代提供前半句的支持，沒有回答後半句。465 人中 131 人曾轉陰，時間變動模型顯示轉陰與較低復發 hazard 相關；持續陰性者關聯最強，但仍有復發，且不少人會再轉陽。<strong>預後標記不是停藥試驗，也不是「治癒」的替代終點。</strong></p><h3 id="ohn-4835-concept">② 核心概念與英文術語</h3><p>AQP4-IgG 可驅動補體相關星狀膠細胞傷害（complement-dependent astrocytopathy）。Seroreversion 指曾陽性後出現陰性；sustained seroreversion 指其後所有追蹤檢驗均陰性；subsequent seroconversion 指轉陰後又轉陽。檢驗陰性可能是抗體降低至偵測閾值以下，不等於致病 B 細胞或免疫記憶消失。作者提出轉陰可能是整體免疫控制的下游標記；這是生物合理性，本文沒有直接測量或證實該中介機轉。（E2、E8）</p><h3 id="ohn-4835-methods">③ PECO、收案、測量與統計</h3><p><strong>P：</strong>2006/1–2025/8，韓國 13 家三級轉診醫院、符合 2015 NMOSD 標準的 AQP4-IgG 陽性病人，至少兩次、相隔 ≥6 個月檢驗且其中至少一次陽性。<strong>E/C：</strong>轉陰／持續陰性／再轉陽，對照始終陽性；不是隨機治療介入。<strong>O：</strong>主分析納入所有反覆復發；另分析參考時間後首次復發、復發率與轉陰相關因素。復發須有客觀神經檢查改變、症狀 &gt;24 小時，前有 ≥30 天穩定，並排除其他原因。（E2–E3）</p>
 <p>465 人，女性 417/465（89.7%），發病年齡中位 44.7 歲；追蹤中位 9.1 年。131 人轉陰、334 人持續陽性；轉陰時間距發病中位 5.1 年。轉陰者 31 人未再驗，100 人再驗後 59 人持續陰性、41 人再轉陽。後兩組轉陰後追蹤中位 3.5/3.9 年，平均檢驗 3.5/4.8 次；再轉陽中位發生於轉陰後 1.3 年。（Fig.1、Table，E3–E4）</p>
 <p>共 1925 次檢驗：501 次 live FACS（M23-AQP4）及 1424 次 fixed CBA。fixed 的低陽性為滴度 ≤1:100／weak／1+；live 則用陽性定量值的第一四分位，並非可直接互換的統一閾值。起始低陽性有資料者只有 311 人，其中轉陰組 41/83（49.4%），持續陽性組 50/228（21.9%），P&lt;.001。（E2、Table）</p>
 <p>主分析用 Prentice–Williams–Peterson total-time 反覆事件模型；血清狀態與治療均隨時間更新，避免把日後轉陰前的全部時間誤算為陰性。次分析以首次陰性作參考點，對照按個人追蹤長度比例指定對應點，再用 Cox／Kaplan–Meier；Poisson GEE 以追蹤時間為 offset 比較每人年復發率。缺失共變數用 20 組多重插補；單變項 P&lt;.10 納入多變項，VIF&gt;10 排除；交互作用用 Wald 檢定。雙側 α=.05，SPSS 26／R 4.4.1。主文未交代完整多重比較控制。（E3）</p><h3 id="ohn-4835-results">④ 結果：模型與時間尺度不能混讀</h3><div class="jr-table-wrap"><table><thead><tr><th>分析</th><th>比較／數值</th><th>效果量（95% CI）</th><th>定位</th></tr></thead><tbody>
@@ -182,7 +165,7 @@
 <div class="jr-qa"><h4>Q2｜3 對 3 的症狀性出血，足以向病人說「不增加危險」嗎？</h4><p>方向：否；事件少且 OR CI 0.21–7.94 很寬。需同看任何 ICH 的不同分母／缺失、19 次嚴重程序事件與功能結果；避免把不同傷害重複加總。要證明安全接近，需事先非劣性界值及更大樣本。</p></div>
 <div class="jr-qa"><h4>Q3｜較晚時間窗似乎更有效，是否應等惡化再取栓？</h4><p>方向：不應。時間並未隨機分派，亞組 CI、選擇與多重比較不足以建立「晚做更好」；惡化救援者也有適應症／預後選擇偏差。討論用預設交互作用、獨立重現與策略試驗，而非分組 P 值判斷。mRS shift 假設違反時，也應檢查各切點而不只讀單一 common OR。</p></div><h3 id="mild-2609149-quick">⑧ 一分鐘速查與查核界線</h3><p><strong>原著：</strong>Liu J, Yi T, Xing P, et al., for the MILD-MT Investigators. <i>Trial of Endovascular Therapy for Mild Stroke with Large-Vessel Occlusion.</i> N Engl J Med. 2026;395(20):2015–2026. 線上 2026/10/23；期刊 2026/11/19。<a href="https://doi.org/10.1056/NEJMoa2609149">DOI 10.1056/NEJMoa2609149</a>；<a href="https://pubmed.ncbi.nlm.nih.gov/42929671/">PMID 42929671</a>；<a href="https://www.nejm.org/doi/full/10.1056/NEJMoa2609149">期刊原文</a>；註冊 NCT06179017。</p><p>記住「300 人、影像富集、90 天 mRS 0–1 約 69% vs 50%、安全性非等效」。主文與 Table 1–2、Fig.1–3 已核對；補充附錄、完整 protocol、原始個人資料未取得，故 S7/S11/S12 僅按主文引用，未宣稱逐表查核其調整差、切點模型或缺失敏感度分析；亦未逐一查核全部引用研究，不另填未驗證數據。上述「評讀／方向」是獨立解讀，不是作者證實的機制或新的臨床指引。</p></div></details></article>
 
-    <article class="card" id="doi-10-1093-rheumatology-keaf238" data-doi="10.1093/rheumatology/keaf238" data-date="2026-12-15">
+<article class="card" id="doi-10-1093-rheumatology-keaf238" data-doi="10.1093/rheumatology/keaf238" data-date="2026-12-15">
       <div>
         <div class="meta"><span class="tag ok">Journal Reading · 2026-12-15</span><span class="tag">Rheumatology · 全文查核</span><span class="tag">多中心回溯性世代</span></div>
         <h2>Statin 肌病何時不只是藥物副作用？Anti-HMGCR 免疫媒介壞死性肌病的發生率、表現與預後</h2>
@@ -276,7 +259,8 @@
         </div>
       </details>
     </article>
-    <article class="card" id="doi-10-1002-alz-72044" data-doi="10.1002/alz.72044" data-date="2026-12-11" data-kind="pipeline-test">
+
+<article class="card" id="doi-10-1002-alz-72044" data-doi="10.1002/alz.72044" data-date="2026-12-11" data-kind="pipeline-test">
       <div>
         <div class="meta"><span class="tag">測試新增 · 2026-12-11</span><span class="tag ok">Alzheimer’s &amp; Dementia · 全文查核</span><span class="tag">橫斷面次級分析</span></div>
         <h2>超高齡仍認知健康：是較少累積阿茲海默症病理，還是對病理有韌性？</h2>
@@ -368,7 +352,8 @@
         </div>
       </details>
     </article>
-    <article class="card" id="doi-10-1093-brain-awag158" data-doi="10.1093/brain/awag158" data-date="2026-12-08">
+
+<article class="card" id="doi-10-1093-brain-awag158" data-doi="10.1093/brain/awag158" data-date="2026-12-08">
       <div>
         <div class="meta"><span class="tag ok">Journal Reading · 2026-12-08</span><span class="tag">Brain 2026 · 敘述性綜述</span></div>
         <h2>CNS 自體抗體致病機制：七步串聯與精準標靶治療</h2>
@@ -410,7 +395,25 @@
       </details>
     </article>
     <!-- journal-reading:end -->
-  </main>
+
+<article class="card">
+      <div>
+        <div class="meta">
+          <span class="tag">Lancet Neurology 2027</span>
+          <span class="tag ok">年度回顧導讀</span>
+          <span class="tag">中風 / 失智 / 動作障礙 / 癲癇</span>
+        </div>
+        <h2>2026 神經醫學年度回顧：十二篇一次讀完</h2>
+        <p>十一篇年度回顧加一篇阿茲海默症預防，整理每個主題的關鍵試驗、數字和限制，並核對原始論文摘要，列出回顧沒有寫到的數字。</p>
+        <div class="cite">2026 Round-up. <em>Lancet Neurology</em> 2027; 26(1): 6–25, 34–35</div>
+      </div>
+      <div class="actions">
+        <a class="btn" href="./2027-lancet-neurol-2026-roundup/">開啟導讀</a>
+        <a class="btn ghost" href="https://youtu.be/YTYhjuizfFY" target="_blank" rel="noopener">YouTube 影片</a>
+      </div>
+    </article>
+    <!-- journal-reading:start -->
+</main>
 
   <footer>
     固定論文閱讀庫：<a href="https://github.com/a7662888/paper-reading" style="color:#7dd3fc;">github.com/a7662888/paper-reading</a>
