@@ -16,7 +16,7 @@ def safe(value, lo, hi):
     return value
 
 def read_job(path):
-    d = json.loads(path.read_text())
+    d = json.loads(path.read_text(encoding="utf-8"))
     if set(d) != {'doi','date','title','citation','cards','editorial_check'}:
         raise ValueError('Unexpected job fields')
     doi = d['doi']
@@ -83,13 +83,22 @@ def google_tts():
             raise RuntimeError('TTS did not return usable audio; no upload') from None
     return synthesize
 
+def cjk_font():
+    if os.name == 'nt':
+        return str(Path(os.environ['WINDIR']) / 'Fonts' / 'msjh.ttc'), 0
+    match = subprocess.check_output(
+        ['fc-match', '-f', '%{file}\n%{index}', 'Noto Sans CJK TC'], text=True
+    )
+    file, index = match.split('\n', 1)
+    return file, int(index or '0')
+
+
 def render(d, dest, *, synthesize=None):
     from PIL import Image, ImageDraw, ImageFont
     def run(*cmd):
         return subprocess.check_output(cmd, stderr=subprocess.PIPE, text=True)
-    font_file = run('fc-match','-f','%{file}','Noto Sans CJK TC').strip()
-    idx = run('fc-match','-f','%{index}','Noto Sans CJK TC').strip()
-    def font(n): return ImageFont.truetype(font_file, n, index=int(idx or '0'))
+    font_file, index = cjk_font()
+    def font(n): return ImageFont.truetype(font_file, n, index=index)
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         for i, body in enumerate(d['cards']):
@@ -127,7 +136,8 @@ def render(d, dest, *, synthesize=None):
             manifest = tmp/'concat.txt'
             manifest.write_text(''.join(f"file '{i}.mp4'\n" for i in range(4)),encoding='utf-8')
             run('ffmpeg','-nostdin','-v','error','-y','-f','concat','-safe','1','-i',str(manifest),
-                '-c','copy','-movflags','+faststart',str(target))
+                '-c:v','copy','-af','asetpts=N/SR/TB','-c:a','aac','-b:a','96k',
+                '-movflags','+faststart',str(target))
             verify_media(target, narrated=True)
             return
         args=[]

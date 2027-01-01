@@ -6,7 +6,7 @@ import datetime as dt
 import argparse, json, math, re, subprocess, tempfile, wave
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
-from journal_short import TZ, DOI, key, safe, wrap, google_tts
+from journal_short import cjk_font, TZ, DOI, key, safe, wrap, google_tts
 W,H,FPS=1920,1080,12
 PALETTE=('#9beee0','#7cc9ff','#ffcf8a','#e0b9ff')
 BG='#061927'
@@ -104,8 +104,8 @@ def duration_wav(path):
 def render(job, dest, synth, *, preview=False, review=False):
     checked(job,preview=preview,review=review)
     dest=Path(dest).resolve();dest.parent.mkdir(parents=True,exist_ok=True)
-    fontfile='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
-    font={n:ImageFont.truetype(fontfile,n,index=3) for n in (24,28,32,36,42,48,54,64,72)}
+    fontfile, font_index = cjk_font()
+    font={n:ImageFont.truetype(fontfile,n,index=font_index) for n in (24,28,32,36,42,48,54,64,72)}
     def paint_text(dr,xy,text,n,fill,width,limit_y=None):
         body=wrap(text,dr,font[n],width)
         if limit_y and dr.multiline_textbbox(xy,body,font=font[n],spacing=9)[3]>limit_y: raise ValueError('Text overflows')
