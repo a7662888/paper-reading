@@ -5,7 +5,6 @@ an explicitly supplied local voice function, not the production CLI.
 import datetime as dt
 import argparse, json, math, re, subprocess, tempfile, wave
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
 from journal_short import cjk_font, TZ, DOI, key, safe, wrap, google_tts
 W,H,FPS=1920,1080,12
 PALETTE=('#9beee0','#7cc9ff','#ffcf8a','#e0b9ff')
@@ -102,6 +101,8 @@ def duration_wav(path):
     with wave.open(str(path)) as w: return w.getnframes()/w.getframerate()
 
 def render(job, dest, synth, *, preview=False, review=False):
+    from PIL import Image, ImageDraw, ImageFont
+
     checked(job,preview=preview,review=review)
     dest=Path(dest).resolve();dest.parent.mkdir(parents=True,exist_ok=True)
     fontfile, font_index = cjk_font()
