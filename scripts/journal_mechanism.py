@@ -60,18 +60,19 @@ def draw_chart(dr,chart,active,phase,fonts):
             rad=11+int(4*(1+math.sin(phase*math.tau)))
             dr.ellipse((xp-rad,y-rad,xp+rad,y+rad),outline=color,width=2)
 
-def checked(job, *, preview=False, review=False):
+def checked(job, *, preview=False, review=False, pilot=False):
     fields={'doi','title','citation','editorial_check','scenes','limitation'}
-    if not preview and not review:
+    if not preview and not review and not pilot:
         fields.add('date')
         date=job.get('date')
         if not isinstance(date,str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',date) or not 0<=(dt.datetime.now(TZ).date()-dt.date.fromisoformat(date)).days<7:
             raise ValueError('missing, future or stale editorial date')
-    if set(job)!=fields: raise ValueError('unexpected fields')
+    if not set(job).issuperset(fields) or not set(job).issubset(fields | {'date'}): raise ValueError('unexpected fields')
     if not isinstance(job['doi'],str) or not DOI.fullmatch(job['doi']) or job['doi']!=job['doi'].lower(): raise ValueError('invalid DOI')
     if job['editorial_check']!='source-reviewed': raise ValueError('no source-review gate')
     safe(job['title'],5,48); safe(job['citation'],4,100);safe(job['limitation'],8,100)
-    if not isinstance(job['scenes'],list) or not (1 if preview else 3)<=len(job['scenes'])<=12: raise ValueError('scene count')
+    max_scenes = 4 if pilot else 12
+    if not isinstance(job['scenes'],list) or not (1 if (preview or pilot) else 3)<=len(job['scenes'])<=max_scenes: raise ValueError('scene count')
     for s in job['scenes']:
         kind = 'chart' if 'chart' in s else 'steps'
         if set(s)!= {'title','source_locator',kind,'cues'}: raise ValueError('scene shape')
@@ -85,13 +86,71 @@ def checked(job, *, preview=False, review=False):
             if set(step)!= {'label','detail','symbol'}: raise ValueError('step shape')
             safe(step['label'],2,16);safe(step['detail'],3,32)
             if step['symbol'] not in {'cell','barrier','antibody','signal','receptor','tissue'}: raise ValueError('unsupported icon')
-        if not isinstance(s['cues'],list) or not 2<=len(s['cues'])<=40: raise ValueError('cue count')
+        min_cues = 1 if pilot else 2
+        if not isinstance(s['cues'],list) or not min_cues<=len(s['cues'])<=40: raise ValueError('cue count')
         seq=[]
         for c in s['cues']:
             if set(c)!= {'text','step'} or type(c['step']) is not int or not 0<=c['step']<count: raise ValueError('cue shape')
             safe(c['text'],2,65);seq.append(c['step'])
-        if seq!=sorted(seq) or set(seq)!=set(range(count)): raise ValueError('each step must be covered in order')
+        if seq!=sorted(seq) or (not pilot and set(seq)!=set(range(count))): raise ValueError('each step must be covered in order')
     return job
+
+
+def _first_per_step(cues, limit):
+    picked, seen = [], set()
+    for c in cues:
+        if c['step'] not in seen:
+            picked.append(dict(c))
+            seen.add(c['step'])
+            if len(picked) >= limit:
+                break
+    return picked
+
+
+def select_pilot_job(job, *, review=True):
+    """Extract a 60-90s representative pilot (opening + main chart + limitation)."""
+    checked(job, review=review)
+    scenes = job['scenes']
+    selected = []
+    used = set()
+
+    # 1. Opening scene
+    s0 = dict(scenes[0])
+    s0['cues'] = _first_per_step(s0['cues'], 3)
+    selected.append(s0)
+    used.add(0)
+
+    # 2. Main result chart (or second scene if no chart)
+    chart_idx = next((idx for idx, sc in enumerate(scenes) if idx not in used and 'chart' in sc), None)
+    if chart_idx is None and len(scenes) > 1:
+        chart_idx = 1
+    if chart_idx is not None:
+        sc = dict(scenes[chart_idx])
+        sc['cues'] = _first_per_step(sc['cues'], 4)
+        selected.append(sc)
+        used.add(chart_idx)
+
+    # 3. Limitation scene/cues
+    lim_kws = ('限制', '回溯', '因果', '偏差', '不能')
+    rem = [(idx, sc) for idx, sc in enumerate(scenes) if idx not in used]
+    if rem:
+        lim_idx, lim_sc = None, None
+        for idx, sc in rem:
+            if any(k in sc['title'] or k in sc['source_locator'] for k in lim_kws) or any(
+                any(k in c['text'] for k in lim_kws) for c in sc['cues']
+            ):
+                lim_idx, lim_sc = idx, sc
+                break
+        if lim_sc is None:
+            lim_idx, lim_sc = rem[-1]
+        sc_copy = dict(lim_sc)
+        matching = [dict(c) for c in sc_copy['cues'] if any(k in c['text'] for k in lim_kws)]
+        sc_copy['cues'] = matching[:2] if matching else [dict(c) for c in sc_copy['cues'][-2:]]
+        selected.append(sc_copy)
+
+    pilot_job = dict(job)
+    pilot_job['scenes'] = selected
+    return checked(pilot_job, review=True, pilot=True)
 
 def ff(*args):
     subprocess.run(['ffmpeg','-nostdin','-v','error','-y',*map(str,args)],check=True)
@@ -100,10 +159,10 @@ def ffprobe(path):
 def duration_wav(path):
     with wave.open(str(path)) as w: return w.getnframes()/w.getframerate()
 
-def render(job, dest, synth, *, preview=False, review=False):
+def render(job, dest, synth, *, preview=False, review=False, pilot=False):
     from PIL import Image, ImageDraw, ImageFont
 
-    checked(job,preview=preview,review=review)
+    checked(job,preview=preview,review=review,pilot=pilot)
     dest=Path(dest).resolve();dest.parent.mkdir(parents=True,exist_ok=True)
     fontfile, font_index = cjk_font()
     font={n:ImageFont.truetype(fontfile,n,index=font_index) for n in (24,28,32,36,42,48,54,64,72)}
@@ -183,7 +242,7 @@ def render(job, dest, synth, *, preview=False, review=False):
             if not pcm or sum(abs(x)>120 for x in pcm)<len(pcm)*0.06: raise ValueError('silent narration segment')
             frames=math.ceil((seconds+(0 if preview else .18))*FPS);secs=frames/FPS
             timestamps.append((i,s,c,wav,frames,secs));total+=secs
-        if not ((25<=total<=75) if preview else (180<=total<=480)): raise ValueError('runtime outside educational target')
+        if not ((25<=total<=75) if preview else (45<=total<=105) if pilot else (180<=total<=480)): raise ValueError('runtime outside educational target')
         elapsed=0
         for n,(i,s,c,wav,frames,secs) in enumerate(timestamps):
             raw=td/f'{n}.mp4';proc=subprocess.Popen(['ffmpeg','-nostdin','-v','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size',f'{W}x{H}','-framerate',str(FPS),'-i','-','-i',str(wav),'-map','0:v:0','-map','1:a:0','-af','volume=-2dB,apad,aresample=48000','-t',str(secs),'-r','24','-c:v','libx264','-threads','2','-preset','veryfast','-crf','21','-pix_fmt','yuv420p','-c:a','aac','-ac','1','-ar','48000',str(raw)],stdin=subprocess.PIPE)
@@ -206,10 +265,15 @@ def render(job, dest, synth, *, preview=False, review=False):
     levels={label:float(value) for label,value in re.findall(r'(mean_volume|max_volume): (-?[0-9.]+) dB',vol)}
     if not -36<=levels.get('mean_volume',-100)<=-8 or not -25<=levels.get('max_volume',0)<=-1:
         raise ValueError('final narration level or peak headroom QA failed')
-    return {'mean_dbfs':levels['mean_volume'],'peak_dbfs':levels['max_volume'],'duration':round(duration,3),'video':'1920x1080/H.264','audio':'AAC/48kHz mono','scenes':len(job['scenes']),'cues':len(flat),'decoded':True,'narrated':True,'preview':preview}
+    return {'mean_dbfs':levels['mean_volume'],'peak_dbfs':levels['max_volume'],'duration':round(duration,3),'video':'1920x1080/H.264','audio':'AAC/48kHz mono','scenes':len(job['scenes']),'cues':len(flat),'decoded':True,'narrated':True,'preview':preview,'pilot':pilot}
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('job',type=Path);p.add_argument('out',type=Path);mode=p.add_mutually_exclusive_group();mode.add_argument('--preview',action='store_true');mode.add_argument('--full-review',action='store_true');a=p.parse_args()
-    d=json.loads(a.job.read_text());checked(d,preview=a.preview,review=a.full_review)
-    if not (a.preview or a.full_review) and a.job.stem!=key(d['doi']): raise SystemExit('DOI filename mismatch')
-    print(json.dumps(render(d,a.out,google_tts(),preview=a.preview,review=a.full_review),ensure_ascii=False))
+    p=argparse.ArgumentParser();p.add_argument('job',type=Path);p.add_argument('out',type=Path);mode=p.add_mutually_exclusive_group();mode.add_argument('--preview',action='store_true');mode.add_argument('--full-review',action='store_true');mode.add_argument('--pilot',action='store_true');a=p.parse_args()
+    d=json.loads(a.job.read_text(encoding='utf-8'))
+    if a.pilot:
+        d=select_pilot_job(d,review=True)
+        print(json.dumps(render(d,a.out,google_tts(),preview=False,review=True,pilot=True),ensure_ascii=False))
+    else:
+        checked(d,preview=a.preview,review=a.full_review)
+        if not (a.preview or a.full_review) and a.job.stem!=key(d['doi']): raise SystemExit('DOI filename mismatch')
+        print(json.dumps(render(d,a.out,google_tts(),preview=a.preview,review=a.full_review),ensure_ascii=False))
